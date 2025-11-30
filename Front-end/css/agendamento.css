@@ -1,0 +1,24 @@
+.step-active {
+    color: #3b82f6;
+    font-weight: bold;
+  }
+
+  nav a:hover{
+    transform: translateY(-5px);
+}
+
+
+  .step-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+    background-color: #3b82f6;
+  }
+  .step-inactive {
+    color: #9ca3af;
+  }

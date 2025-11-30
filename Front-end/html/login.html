@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Salão de Beleza</title>
+
+  <!-- Tailwind -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../css/style.css">
+
+  <script defer src="../js/login.js"></script>
+</head>
+
+<body class="bg-white min-h-screen flex flex-col">
+
+  <!-- ====== NAVBAR ====== -->
+  <header class="bg-white shadow-md fixed w-full top-0 left-0 z-50">
+    <div class="container mx-auto flex justify-between items-center py-4 px-6">
+      <a href="index.html" class="flex items-center space-x-2 group">
+        <span class="text-3xl font-extrabold text-pink-500 group-hover:text-blue-500 transition duration-300">
+          Salão de <span class="text-blue-700 ">Beleza</span>
+        </span>
+      </a>
+
+      <nav class="hidden md:flex space-x-8">
+        <a href="index.html#home" class="hover:text-blue-600 font-medium">Início</a>
+        <a href="index.html#servicos" class="hover:text-blue-600 font-medium">Serviços</a>
+        <a href="index.html#sobre" class="hover:text-blue-600 font-medium">Sobre</a>
+        <a href="index.html#contato" class="hover:text-blue-600 font-medium">Contato</a>
+      </nav>
+
+      <a href="registro.html"
+        class="hidden md:inline-block bg-blue-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-blue-700 transition">
+        Criar Conta
+      </a>
+
+      <button class="md:hidden text-2xl"><i class="fa fa-bars"></i></button>
+    </div>
+  </header>
+
+  <!-- ====== LOGIN FORM ====== -->
+  <main class="flex-grow flex items-center justify-center pt-28 pb-12 px-4">
+    <div class="bg-white shadow-2xl rounded-2xl w-[420px] p-10 text-center border border-gray-100">
+      <h1 class="text-3xl font-bold text-gray-800 mb-2">Login</h1>
+      <p class="text-gray-500 mb-6">Entre na sua conta para continuar</p>
+
+      <form id="loginForm" class="space-y-5">
+        <!-- Seleção de role -->
+        <div class="flex justify-center mb-4">
+          <select id="roleSelect" class="border border-gray-300 rounded-lg px-3 py-2 outline-none w-48">
+            <option value="cliente">Cliente</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+
+        <!-- Campo Email -->
+        <div
+          class="flex items-center border border-gray-300 rounded-lg px-3 py-2.5 focus-within:ring-2 focus-within:ring-blue-500">
+          <i class="fa fa-envelope text-gray-400 mr-2"></i>
+          <input type="email" placeholder="Email" class="w-full h-[38px] outline-none bg-transparent text-gray-700"
+            required>
+        </div>
+
+        <!-- Campo Senha -->
+        <div
+          class="relative flex items-center border border-gray-300 rounded-lg px-3 py-2.5 focus-within:ring-2 focus-within:ring-blue-500">
+          <i class="fa fa-lock text-gray-400 mr-2"></i>
+          <input type="password" id="loginSenha" placeholder="Senha"
+            class="w-full h-[38px] outline-none bg-transparent text-gray-700" required>
+          <button type="button" id="toggleLoginSenha"
+            class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+            <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+              class="w-5 h-5">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Botão -->
+        <button type="submit"
+          class="w-full bg-blue-600 text-white py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition-all duration-300">
+          Entrar
+        </button>
+      </form>
+
+      <p class="text-gray-500 text-sm mt-5">
+        Não tem conta?
+        <a href="registro.html" class="text-blue-600 font-semibold hover:underline">Crie uma</a>
+      </p>
+    </div>
+  </main>
+
+  <!-- ====== FOOTER ====== -->
+  <footer class="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6 mt-auto">
+    <div
+      class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center text-center sm:text-left space-y-2 sm:space-y-0">
+      <p class="text-sm">&copy; 2025 Salão de Beleza. Todos os direitos reservados.</p>
+      <div class="flex space-x-4 text-lg">
+        <a href="#" class="hover:text-gray-200"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" class="hover:text-gray-200"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="hover:text-gray-200"><i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+
+</html>

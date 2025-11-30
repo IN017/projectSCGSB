@@ -1,0 +1,31 @@
+// Verifica se o usuário está logado
+const token = localStorage.getItem("token");
+
+if (!token) {
+  // Se não houver token, redireciona para login
+  window.location.href = "login.html";
+}
+
+// Função utilitária para fazer requisições autenticadas
+async function apiPrivada(url, metodo = "GET", corpo = null) {
+  const config = {
+    method: metodo,
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    }
+  };
+
+  if (corpo) config.body = JSON.stringify(corpo);
+
+  const resposta = await fetch(url, config);
+  const dados = await resposta.json();
+
+  if (resposta.status === 401) {
+    alert("Sessão expirada. Faça login novamente!");
+    localStorage.clear();
+    window.location.href = "login.html";
+  }
+
+  return dados;
+}

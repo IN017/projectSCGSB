@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agendamento - Salão Bela Vida</title>
+
+  <!-- Tailwind CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS externo -->
+  <link rel="stylesheet" href="../css/agendamento.css">
+
+  <!-- JS -->
+  <script defer src="../js/auth.js"></script>
+  <script defer src="../js/agendamento.js"></script>
+  <script defer src="../js/clienteMenu.js"></script>
+
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="bg-white shadow-md fixed w-full top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="index.html" class="flex items-center space-x-2 group">
+        <span class="text-3xl font-extrabold text-pink-500 group-hover:text-blue-500 transition duration-300">
+          Salão de <span class="text-blue-700">Beleza</span>
+        </span>
+      </a>
+
+      <nav class="hidden md:flex space-x-6 text-gray-700">
+        <a href="index.html" class="hover:text-blue-600">Início</a>
+        <a href="servicos.html" class="hover:text-blue-600">Serviços</a>
+        <a href="sobre.html" class="hover:text-blue-600">Sobre</a>
+        <a href="contactos.html" class="hover:text-blue-600">Contactos</a>
+      </nav>
+
+      <div id="menuLinks" class="flex gap-4 items-center"></div>
+    </div>
+  </header>
+
+  <main class="pt-24 pb-20 max-w-6xl mx-auto px-4">
+
+    <!-- ===== STEPPER ===== -->
+    <div class="flex items-center justify-center mb-10 space-x-4">
+      <div class="flex items-center space-x-2">
+        <div class="w-8 h-8 flex items-center justify-center rounded-full bg-blue-600 text-white font-bold">1</div>
+        <span class="font-semibold text-blue-600">Agendamento</span>
+      </div>
+     
+      <div class="w-10 h-0.5 bg-gray-300"></div>
+      <div class="flex items-center space-x-2">
+        <div class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-300 text-white font-bold">2</div>
+        <span class="font-semibold text-gray-400">Confirmação</span>
+      </div>
+    </div>
+
+    <!-- ===== FORMULÁRIO E AGENDA ===== -->
+    <div class="grid md:grid-cols-2 gap-10">
+
+      <!-- FORMULÁRIO DE AGENDAMENTO -->
+      <form id="form-agendamento" class="bg-white shadow-lg rounded-xl p-6">
+        <h2 class="text-2xl font-bold text-blue-600 mb-4">Agende o seu atendimento</h2>
+
+        <!-- Dados do serviço -->
+        <div id="servico-info" class="mb-4 bg-blue-50 p-4 rounded-lg">
+          <!-- Inserido dinamicamente pelo JS -->
+        </div>
+
+        <!-- Data -->
+        <label class="block text-gray-700 font-medium mb-1">Data</label>
+        <input id="data" type="date" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-600 mb-4" />
+
+        <!-- Atendimento -->
+        <label class="block text-gray-700 font-medium mb-1">Atendimento</label>
+        <div class="flex gap-4 mb-4">
+          <label class="flex items-center space-x-2">
+            <input type="radio" name="atendimento" value="salão" checked>
+            <span>No estabelecimento</span>
+          </label>
+        </div>
+
+        <!-- Horários -->
+        <label class="block text-gray-700 font-medium mb-1">Horário</label>
+        <div id="horarios" class="grid grid-cols-4 gap-2 mb-4"></div>
+
+        <!-- Observações -->
+        <label for="observacao" class="block text-gray-700 font-medium mb-1">Observações (opcional)</label>
+        <textarea name="observacao" id="observacao" rows="3" placeholder="Ex: Quero um corte mais curto na lateral..." class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-6"></textarea>
+
+        <!-- Botão enviar -->
+        <button type="submit" class="bg-blue-600 text-white font-semibold px-6 py-2 rounded-lg hover:bg-blue-700 transition w-full">
+          Confirmar Agendamento
+        </button>
+      </form>
+
+      <!-- AGENDA DO PROFISSIONAL -->
+      <div class="bg-white shadow-lg rounded-xl p-6">
+        <h3 class="text-xl font-bold text-blue-600 mb-3">Agenda do profissional</h3>
+        <p class="text-gray-500 mb-4">Horários ocupados em <span id="data-selecionada">--/--/----</span></p>
+        <div id="agenda-profissional" class="bg-gray-100 p-4 rounded-lg text-center text-gray-600">
+          Nenhum horário ocupado nesta data
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ===== TOAST ===== -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 pointer-events-none"></div>
+
+  <!-- ===== RODAPÉ ===== -->
+  <footer class="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6 mt-auto">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center text-center sm:text-left space-y-2 sm:space-y-0">
+      <p class="text-sm">&copy; 2025 Salão de Beleza. Todos os direitos reservados.</p>
+      <div class="flex space-x-4 text-lg">
+        <a href="#" class="hover:text-gray-200"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" class="hover:text-gray-200"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="hover:text-gray-200"><i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
 const sequelize = require("../src/config/database/db");
+const criar_admin_padrao = require("../src/config/utils/admin_padrao")
 
 // Configuração inicial
 dotenv.config();
@@ -15,7 +16,7 @@ app.use(express.json());
 
 // Mensagem de teste inicial
 app.get("/", (_, res) => {
-  res.send("🚀 Seja bem-vindo à API do Sistema de Gestão de Salão de Beleza!");
+  res.send("Seja bem-vindo à API do Sistema de Gestão de Salão de Beleza!");
 });
 
 
@@ -43,7 +44,6 @@ app.use("/api/public/funcionario", funcionarioPublicRoutes);
 // Rotas privadas com (JWT)
 app.use("/api/private/admin", adminPrivateRoutes);
 app.use("/api/private/cliente", clientePrivateRoutes);
-app.use("/api/private/cliente/count", clientePrivateRoutes);
 app.use("/api/private/funcionario", funcionarioPrivateRoutes);
 app.use("/api/private/agendamento", agendamentoPrivateRoutes);
 app.use("/api/private/servicos", servicosPrivateRoutes);
@@ -55,9 +55,10 @@ app.use("/api/private/telefone", telefonesPrivatesRoutes);
 require("../src/config/database/associacao");
 
 
-sequelize.sync({ alter: false })
-  .then(() => {
+sequelize.sync({ alert:false})
+  .then(async() => {
     console.log("Tabelas sincronizadas com sucesso!");
+    await criar_admin_padrao();
   })
   .catch((err) => {
     console.error("Erro ao sincronizar tabelas:", err.message);

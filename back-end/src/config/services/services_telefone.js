@@ -23,9 +23,9 @@ async function listarTelefones(pertence = null, id_dono = null) {
   return await Telefone.findAll({ where });
 }
 
-/**
- * Atualizar telefone específico
- */
+
+ // Atualizar telefone específico
+ 
 async function atualizarTelefone(pertence, id_dono, telefoneId, dados) {
   const telefone = await Telefone.findOne({
     where: { id: telefoneId, pertence, id_dono },
@@ -35,9 +35,9 @@ async function atualizarTelefone(pertence, id_dono, telefoneId, dados) {
   return await telefone.update(dados);
 }
 
-/**
- * Deletar um telefone específico
- */
+
+ // Deletar um telefone específico
+ 
 async function deletarTelefone(pertence, id_dono, telefoneId) {
   const telefone = await Telefone.findOne({
     where: { id: telefoneId, pertence, id_dono },
@@ -48,9 +48,9 @@ async function deletarTelefone(pertence, id_dono, telefoneId) {
   return { message: "Telefone removido com sucesso." };
 }
 
-/**
- * Deletar todos os telefones de um dono específico
- */
+
+ // Deletar todos os telefones de um dono específico
+
 async function deletarTodosTelefones(pertence, id_dono) {
   const total = await Telefone.destroy({
     where: { pertence, id_dono },

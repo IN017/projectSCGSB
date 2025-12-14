@@ -7,10 +7,10 @@ const autenticar = require("../../middlewares/auth");
 router.get("/", autenticar, AdministradorController.listar);
 
 // Buscar um administrador específico
-router.get("/:id", autenticar, AdministradorController.buscarPorId);
+router.get("/:id", AdministradorController.buscarPorId);
 
 // Atualizar administrador
-router.put("/:id", autenticar, AdministradorController.atualizar);
+router.put("/:id",  AdministradorController.atualizar);
 
 // Excluir administrador
 router.delete("/:id", autenticar, AdministradorController.excluir);

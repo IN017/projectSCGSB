@@ -110,6 +110,8 @@ class FuncionarioController {
     }
   }
 
+  // Contar
+
   static async contar(req, res) {
     try {
       const total = await FuncionarioService.contarFuncionarios();

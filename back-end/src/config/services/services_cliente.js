@@ -7,9 +7,9 @@ const { Op } = require("sequelize");
 
 class ClienteService {
 
-  // ========================
-  // ===   CRIAR CLIENTE  ===
-  // ========================
+  
+  // CRIAR CLIENTE  
+  
   static async criarCliente(dados) {
     try {
       const { nome, sobrenome, email, senha, telefone } = dados;
@@ -59,9 +59,9 @@ class ClienteService {
     }
   }
 
-  // ========================
-  // ===      LOGIN       ===
-  // ========================
+  
+  // LOGIN     
+  
   static async login(email, senhaDigitada) {
     if (!email || !senhaDigitada) {
       throw new Error("Email e senha são obrigatórios.");
@@ -85,9 +85,9 @@ class ClienteService {
     return { cliente, token };
   }
 
-  // ========================
-  // === LISTAR CLIENTES ===
-  // ========================
+  
+  // LISTAR CLIENTES 
+  
   static async listarClientes() {
     const clientes = await Cliente.findAll({
       attributes: ["id", "nome", "sobrenome", "email"],
@@ -112,18 +112,38 @@ class ClienteService {
     }));
   }
 
-  // ========================
-  // === BUSCAR POR ID    ===
-  // ========================
+  
+  // BUSCAR POR ID 
+  
   static async buscarClientePorId(id) {
-    const cliente = await Cliente.findByPk(id);
+    const cliente = await Cliente.findByPk(id, 
+      {attributes:["id", "nome", "sobrenome", "email"],
+    include: [
+      {
+        model: Telefone,
+        as: "telefones",
+        attributes: ["numero_telefone"],
+        required: false,
+        where: {pertence:"cliente"}
+      }
+    ]});
+
+
     if (!cliente) throw new Error("Cliente não encontrado.");
-    return cliente;
+  
+
+    return {
+      id: cliente.id,
+      nome: cliente.nome,
+      sobrenome: cliente.sobrenome,
+      email: cliente.email,
+      telefone: cliente.telefones?.[0]?.numero_telefone || "Não informou o telefone"
+    }
   }
 
-  // ========================
-  // ===   ATUALIZAR      ===
-  // ========================
+  
+  // ATUALIZAR 
+  
   static async atualizarCliente(id, dados) {
     const cliente = await Cliente.findByPk(id);
     if (!cliente) throw new Error("Cliente não encontrado.");
@@ -169,9 +189,9 @@ class ClienteService {
     return cliente;
   }
 
-  // ========================
-  // ===    APAGAR        ===
-  // ========================
+  
+  // APAGAR 
+  
   static async apagarCliente(id) {
     try {
       const cliente = await Cliente.findByPk(id);
@@ -187,9 +207,9 @@ class ClienteService {
     }
   }
 
-  // ========================
-  // === CONTAR CLIENTES ===
-  // ========================
+  
+  // CONTAR CLIENTES
+  
   static async contarClientes() {
     return await Cliente.count();
   }

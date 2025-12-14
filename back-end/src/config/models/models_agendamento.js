@@ -1,10 +1,8 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../database/db");
 
-/**
- * Modelo de Agendamento
- * Representa os agendamentos realizados pelos clientes com funcionários e serviços.
- */
+// Modelo de Agendamentos
+
 const Agendamento = sequelize.define(
   "Agendamento",
   {
@@ -40,21 +38,21 @@ const Agendamento = sequelize.define(
     funcionarioId: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      references: { model: "funcionario", key: "id" },
+      references: { model: "Funcionario", key: "id" },
       onDelete: "CASCADE",
       onUpdate: "CASCADE",
     },
     servicoId: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      references: { model: "servico", key: "id" },
+      references: { model: "Servico", key: "id" },
       onDelete: "CASCADE",
       onUpdate: "CASCADE",
     },
     clienteId: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      references: { model: "cliente", key: "id" },
+      references: { model: "Cliente", key: "id" },
       onDelete: "CASCADE",
       onUpdate: "CASCADE",
     },

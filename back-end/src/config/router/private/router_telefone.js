@@ -6,7 +6,7 @@ const autenticar = require("../../middlewares/auth"); // protege rotas
 // Criar telefone
 router.post("/", autenticar, TelefoneController.criar);
 
-// Listar todos ou por dono (via query params)
+// Listar todos ou por dono via query params
 router.get("/", autenticar, TelefoneController.listar);
 
 // Atualizar telefone

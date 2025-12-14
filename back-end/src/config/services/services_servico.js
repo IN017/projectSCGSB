@@ -3,8 +3,12 @@ const Servico = require("../models/model_servico");
 class ServicoService {
 
   // Criar serviço
-  static async criarServico(data) {
-    const servico = await Servico.create(data);
+  static async criarServico(data, administradorId) {
+    if(!administradorId) throw new Error("Administrador não definido")
+
+    const payload = {...data, administradorId};
+    
+    const servico = await Servico.create(payload);
     return servico;
   }
 
@@ -34,9 +38,9 @@ class ServicoService {
   }
 
 
-  /**
-   * Retorna a quantidade total de Servicos
-   */
+  
+   // Retorna a quantidade total de Servicos
+   
   static async contarServicos() {
     try {
       const total = await Servico.count();

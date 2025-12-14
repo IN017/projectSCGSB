@@ -1,17 +1,23 @@
 const ServicoService = require("../services/services_servico");
 
 class ServicoController {
-
+  
+// Criar Servicos
   static async criar(req, res) {
     try {
+      if (!req.usuario || !req.usuario.id)
+        throw new Error("Administrador não definido");
+  
       const administradorId = req.usuario.id;
-      const servico = await ServicoService.criarServico({ ...req.body, administradorId});
+  
+      const servico = await ServicoService.criarServico(req.body, administradorId);
       res.status(201).json({ mensagem: "Serviço criado com sucesso!", servico });
     } catch (err) {
       res.status(400).json({ erro: err.message });
     }
   }
-
+  // Listar todos
+  
   static async listar(req, res) {
     try {
       const servicos = await ServicoService.listarServicos();
@@ -20,6 +26,8 @@ class ServicoController {
       res.status(400).json({ erro: err.message });
     }
   }
+
+  // Buscar por ID
 
   static async buscar(req, res) {
     try {
@@ -30,6 +38,7 @@ class ServicoController {
     }
   }
 
+// Actualizar
   static async atualizar(req, res) {
     try {
       const servico = await ServicoService.atualizarServico(req.params.id, req.body);
@@ -39,6 +48,7 @@ class ServicoController {
     }
   }
 
+  // Deletar
   static async deletar(req, res) {
     try {
       await ServicoService.deletarServico(req.params.id);
@@ -47,6 +57,8 @@ class ServicoController {
       res.status(404).json({ erro: err.message });
     }
   }
+
+  // contar
 
   static async contar(req, res) {
     try {

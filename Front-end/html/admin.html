@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Painel Administrativo</title>
+  <title>Dashboard</title>
 
   <!-- Tailwind CSS -->
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
@@ -12,22 +12,26 @@
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
+  
   <!-- CSS -->
   <link rel="stylesheet" href="../css/style.css">
 
   <!-- JS -->
+
+  <script src="../js/admin.js" defer></script>
   <script defer src="../js/auth.js"></script>
-  <script defer src="../js/admin.js"></script>
+
 </head>
 
 <body class="bg-gray-100 flex h-screen overflow-hidden">
 
   <!-- Sidebar -->
-  <aside id="sidebar"
-    class="bg-blue-700 text-white w-64 min-h-screen p-5 flex flex-col justify-between shadow-lg transition-all duration-300">
+  <aside id="sidebar" class="bg-blue-700 text-white w-64 min-h-screen p-5 flex flex-col justify-between shadow-lg
+         transition-transform duration-300
+         fixed lg:relative
+         top-0 left-0
+         z-40
+         -translate-x-full lg:translate-x-0">
     <div>
       <div class="flex justify-between items-center mb-10">
         <h1 class="text-3xl font-bold tracking-wide">MENU</h1>
@@ -41,13 +45,37 @@
             class="fa fa-users"></i> Clientes</a>
         <a href="menuServicos" class="flex items-center gap-3 p-2 rounded-lg hover:bg-blue-600 transition"><i
             class="fa fa-briefcase"></i> Serviços</a>
-        <a id="menuPagamentos" href="#" class="flex items-center gap-3 p-2 rounded-lg hover:bg-blue-600 transition"><i
-            class="fa fa-credit-card"></i>
-          Pagamentos</a>
+
         <a href="#" class="flex items-center gap-3 p-2 rounded-lg hover:bg-blue-600 transition"><i
             class="fa fa-calendar"></i> Agendamentos</a>
-        <a href="#" class="flex items-center gap-3 p-2 rounded-lg hover:bg-blue-600 transition"><i
-            class="fa fa-cog"></i> Configurações</a>
+
+
+        <!-- Dropdown Configurações -->
+        <div class="relative">
+          <button id="configBtn"
+            class="w-full flex items-center justify-between p-2 rounded-lg hover:bg-blue-600 transition">
+            <span class="flex items-center gap-3">
+              <i class="fa fa-cog"></i> Configurações
+            </span>
+            <i class="fa fa-caret-down transition-transform" id="configArrow"></i>
+          </button>
+
+          <div id="configDropdown" class="hidden flex-col bg-blue-700 mt-1 rounded-lg overflow-hidden ml-6">
+
+            <!-- Adicionar Funcionário -->
+            <a href="#" class="flex items-center gap-3 px-4 py-2 hover:bg-blue-600">
+              <i class="fa fa-user-plus"></i>
+              <span>Funcionário</span>
+            </a>
+
+            <!-- Perfil -->
+            <a href="../html/perfil_admin.html" class="flex items-center gap-3 px-4 py-2 hover:bg-blue-600">
+              <i class="fa fa-id-badge"></i>
+              <span>Perfil</span>
+            </a>
+
+          </div>
+        </div>
       </nav>
     </div>
 
@@ -58,11 +86,15 @@
   </aside>
 
   <!-- Dashboard -->
-  <div id="dashboard" class="flex-1 overflow-y-auto bg-gray-100 transition-all duration-300 ml-64">
+  <div id="dashboard" class="flex-1 overflow-y-auto bg-gray-100 transition-all duration-300
+         ml-0 lg:ml-64">
     <!-- Header -->
-    <header class="flex justify-between items-center bg-white shadow-md rounded-xl px-6 py-3 mb-6 sticky top-0 z-10">
+    <header class="flex justify-between items-center bg-white shadow-md rounded-xl
+         px-4 sm:px-6 py-3 mb-6
+         sticky top-0 z-30">
+
       <h2 class="text-2xl font-bold text-gray-700 flex items-center gap-2">
-        <i class="fa fa-chart-line text-blue-600"></i> Painel Administrador
+        <i class="fa fa-chart-line text-blue-600"></i> Dashboard
       </h2>
 
       <!-- Botão do usuário -->
@@ -74,9 +106,8 @@
         </button>
 
         <!-- Menu suspenso -->
-        <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white shadow-lg rounded-lg border">
-          <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Perfil</a>
-          <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Configurações</a>
+        <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white shadow-lg rounded-lg border ">
+          <a href="../html/perfil_admin.html" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Perfil</a>
           <button id="logoutSidebar" class="w-full text-left px-4 py-2 text-red-600 hover:bg-red-100">Sair</button>
         </div>
       </div>
@@ -91,59 +122,51 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5 gap-6 mb-10 px-6">
       <div class="bg-white p-4 rounded-2xl shadow-md border-l-4 border-blue-500 hover:scale-105 transition">
         <i class="fa fa-users text-blue-500"></i> Clientes<br><span id="totalClientes"
-          class="text-xl font-bold">0</span>
+          class="text-xl font-bold">...</span>
       </div>
       <div class="bg-white p-4 rounded-2xl shadow-md border-l-4 border-green-500 hover:scale-105 transition">
         <i class="fa fa-briefcase text-green-500"></i> Serviços<br><span id="totalServicos"
-          class="text-xl font-bold">32</span>
+          class="text-xl font-bold">...</span>
       </div>
       <div class="bg-white p-4 rounded-2xl shadow-md border-l-4 border-purple-500 hover:scale-105 transition">
         <i class="fa fa-calendar text-purple-500"></i> Agendamentos<br><span id="totalAgendamentos"
-          class="text-xl font-bold">58</span>
+          class="text-xl font-bold">...</span>
       </div>
 
-      <div class="bg-white p-4 rounded-2xl shadow-md border-l-4 border-yellow-500 hover:scale-105 transition">
-        <i class="fa fa-chart-line text-yellow-500"></i> Ganhos<br>
-        <span class="text-xl font-bold">75,600 Kz</span>
-      </div>
 
-      <div class="bg-white p-4 rounded-2xl shadow-md border-l-4 border-500 hover:scale-105 transition"
-        style="border-color: rgb(255, 72, 0);">
-        <i class="fa fa-money-bill-wave " style="color: rgb(255, 72, 0);"></i> Pagamentos<br><span id="totalPagamentos"
-          class="text-xl font-bold">12</span>
-      </div>
       <div class="bg-white p-4 rounded-2xl shadow-md border-l-4 hover:scale-105 transition" style="border-color: cyan;">
         <i class="fa fa-user-tie " style="color: cyan;"></i> Funcionários<br><span id="totalFuncionarios"
-          class="text-xl font-bold">18</span>
+          class="text-xl font-bold">...</span>
       </div>
     </div>
+
 
     <!-- CONTAINER DE CLIENTES -->
     <div id="clientesContainer" class="hidden p-6 space-y-4">
       <!-- Cabeçalho -->
       <div class="flex flex-col sm:flex-row justify-between items-center gap-3">
-        <h3 class="text-2xl font-bold text-gray-800">Lista de Clientes</h3>
+        <h3 class="text-2xl font-semibold text-center text-gray-800">Lista de Clientes</h3>
         <div class="flex items-center gap-3 w-full sm:w-auto">
-          <input id="searchCliente" type="text" placeholder="Pesquisar Cliente"
-            class="flex-1 border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" />
           <button id="addClienteBtn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
             + Adicionar Cliente
           </button>
         </div>
       </div>
 
+      <div class="flex flex-wrap items-center gap-4 mb-5">
+        <input id="searchCliente" type="text" placeholder="Pesquisar Cliente"
+          class="flex-1 border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" />
+      </div>
+
 
       <div class="overflow-x-auto bg-white rounded-xl shadow-md">
-        <table class="max-w-full text-sm text-gray-700 tabela-clientes">
+        <table class="min-w-full text-sm text-gray-700 tabela-clientes">
           <thead class="bg-blue-500 text-white">
             <tr>
               <th class="px-4 py-3">Nome</th>
               <th class="px-4 py-3 ">Sobrenome</th>
               <th class="px-4 py-3">Email</th>
               <th class="px-4 py-3">Telefone</th>
-              <th class="px-4 py-3">Serviços</th>
-              <th class="px-4 py-3">Agendamentos</th>
-              <th class="px-4 py-3">Pagamentos</th>
               <th class="px-4 py-3">Ações</th>
             </tr>
           </thead>
@@ -216,19 +239,20 @@
 
 
     <!-- Container de Serviços -->
-
     <div id="servicosContainer" class="hidden p-6">
       <div class="flex justify-between items-center mb-4">
-        <h3 class="text-2xl font-bold text-gray-800">Lista de Serviços</h3>
+        <h3 class="text-2xl font-semibold text-center text-gray-800">Lista de Serviços</h3>
 
         <div class="flex items-center space-x-3">
-          <input id="searchServico" type="text" placeholder="Pesquisar serviço..." width="500px"
-            class="border px-4 py-2 rounded-lg w-64 shadow-sm focus:ring-2 focus:ring-blue-500" />
-
           <button id="addServicoBtn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
             + Adicionar Serviço
           </button>
         </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 mb-5">
+        <input id="searchServico" type="text" placeholder="Pesquisar serviço..."
+          class="flex-1 border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" />
       </div>
 
 
@@ -243,7 +267,7 @@
               <th class="px-4 py-3 text-center acoes-col">Ações</th>
             </tr>
           </thead>
-          <tbody id="servicosTableBody" class="divide-y divide-gray-200"></tbody>
+          <tbody id="servicosTableBody" class="dvide-y divide-gray-200"></tbody>
         </table>
       </div>
 
@@ -285,102 +309,13 @@
       </div>
     </div>
 
-<!-- PAGAMENTOS (container) -->
-<div id="pagamentosContainer" class="hidden p-6">
-  <div class="flex justify-between items-center mb-6">
-    <h3 class="text-xl font-bold">Gestão de Pagamentos</h3>
-
-    <div class="flex items-center space-x-3">
-      <input id="searchPagamento" type="text" placeholder="Pesquisar por cliente, serviço ou forma..."
-        class="border px-4 py-2 rounded-lg w-64 shadow-sm focus:ring-2 focus:ring-blue-500" />
-      <button id="addPagamentoBtn"
-        class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">+ Adicionar Pagamento</button>
-    </div>
-  </div>
-
-  <div class="overflow-x-auto bg-white rounded-xl shadow-md">
-    <table class="min-w-full text-sm text-gray-700 tabela-pagamento">
-      <thead class="bg-blue-500 text-white">
-        <tr>
-          <th class="px-4 py-3 whitespace-nowrap text-center">Cliente</th>
-          <th class="px-4 py-3 whitespace-nowrap text-center">Serviço</th>
-          <th class="px-4 py-3 whitespace-nowrap text-center">Valor (Kz)</th>
-          <th class="px-4 py-3 whitespace-nowrap text-center">Data</th>
-          <th class="px-4 py-3 whitespace-nowrap text-center">Forma</th>
-          <th class="px-4 py-3 whitespace-nowrap text-center">Status</th>
-          <th class="px-4 py-3 text-center whitespace-nowrap">Ações</th>
-        </tr>
-      </thead>
-      <tbody id="pagamentosTableBody" class="divide-y divide-gray-200"></tbody>
-    </table>
-  </div>
-</div>
-
-<!-- Modal: Criar / Editar Pagamento -->
-<div id="pagamentoModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
-  <div class="bg-white rounded-xl shadow-lg w-full max-w-md p-6">
-    <h3 id="pagamentoModalTitle" class="text-lg font-bold mb-4">Adicionar Pagamento</h3>
-
-    <form id="pagamentoForm" class="space-y-4">
-      <input type="hidden" id="pagamentoId" />
-
-      <input type="text" id="clienteNome" placeholder="Nome do Cliente"
-        class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300 whitespace-nowrap" required />
-
-      <input type="text" id="servicoNome" placeholder="Serviço"
-        class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300 whitespace-nowrap" required />
-
-      <input type="number" id="valorPagamento" placeholder="Valor (Kz)"
-        class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" required />
-
-      <input type="date" id="dataPagamento"
-        class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" required />
-
-      <select id="formaPagamento"
-        class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300">
-        <option value="dinheiro">Dinheiro</option>
-        <option value="cartão">Cartão</option>
-      </select>
-
-      <select id="statusPagamento"
-        class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300">
-        <option value="Pago">Pago</option>
-        <option value="Pendente">Pendente</option>
-        <option value="Cancelado">Cancelado</option>
-      </select>
-
-      <div class="flex justify-end space-x-3 mt-4">
-        <button type="button" id="cancelPagamentoModal"
-          class="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-100">Cancelar</button>
-        <button type="submit" id="savePagamentoBtn"
-          class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">Salvar</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- Modal: Confirmar Exclusão -->
-<div id="confirmPagamentoModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
-  <div class="bg-white p-6 rounded-xl shadow-xl w-80 text-center">
-    <h3 class="text-lg font-semibold mb-3 text-gray-800">Confirmar exclusão</h3>
-    <p class="text-gray-600 mb-5">Tem certeza que deseja excluir este pagamento?</p>
-    <div class="flex justify-center gap-3">
-      <button id="cancelDeletePagamento" class="px-4 py-2 rounded-lg border hover:bg-gray-100 transition">Cancelar</button>
-      <button id="confirmDeletePagamento"
-        class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition">Eliminar</button>
-    </div>
-  </div>
-</div>
 
 
     <!-- AGENDAMENTOS -->
     <div id="agendamentosContainer" class="hidden p-6">
       <!-- Cabeçalho -->
       <div class="flex justify-between items-center mb-6">
-        <h3 class="text-2xl font-semibold text-gray-800">Gestão de Agendamentos</h3>
-        <button id="addAgendamentoBtn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
-          + Novo Agendamento
-        </button>
+        <h3 class="text-2xl font-semibold text-center text-gray-800">Lista de Agendamentos</h3>
       </div>
 
       <!-- Filtro -->
@@ -399,16 +334,18 @@
 
       <!-- Tabela -->
       <div class="overflow-x-auto bg-white rounded-xl shadow-md">
-        <table class="min-w-full text-sm text-gray-700">
+        <table class="min-w-full text-sm text-gray-700 whitespace-nowrap">
           <thead class="bg-blue-500 text-white text-left">
             <tr>
               <th class="px-4 py-3">Cliente</th>
+              <th class="px-4 py-3">Email</th>
+              <th class="px-4 py-3">Profissional</th>
               <th class="px-4 py-3">Serviço</th>
               <th class="px-4 py-3">Data</th>
               <th class="px-4 py-3">Hora</th>
               <th class="px-4 py-3">Status</th>
               <th class="px-4 py-3">Observações</th>
-              <th class="px-4 py-3 text-center">Ações</th>
+              <th class=" px-4 py-3 text-center acao">Ações</th>
             </tr>
           </thead>
           <tbody id="agendamentosTableBody" class="divide-y divide-gray-200"></tbody>
@@ -416,39 +353,56 @@
       </div>
     </div>
 
-    <!-- MODAL DE AGENDAMENTO -->
+
+    <!-- MODAL NOVO/EDITAR -->
     <div id="agendamentoModal"
-      class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div class="bg-white rounded-xl shadow-lg w-96 p-6 relative">
-        <h3 id="agendamentoModalTitle" class="text-lg font-bold mb-4">Novo Agendamento</h3>
+      class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-auto">
+      <div class="bg-white rounded-xl shadow-lg w-11/12 max-w-4xl p-6 relative">
+        <h2 id="agendamentoModalTitle" class="text-lg font-semibold mb-4">Novo Agendamento</h2>
+        <form id="agendamentoForm" class="grid grid-cols-2 gap-4">
 
-        <form id="agendamentoForm" class="space-y-4">
-          <input type="hidden" id="agendamentoId" />
+          <input type="hidden" id="agendamentoId">
 
-          <input type="text" id="clienteAgendamento" placeholder="Nome do Cliente"
-            class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" required />
+          <!-- Coluna 1 -->
+          <div class="space-y-3">
+            <input type="text" id="clienteAgendamento" placeholder="Nome do Cliente"
+              class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" required>
 
-          <input type="text" id="servicoAgendamento" placeholder="Serviço"
-            class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" required />
+            <input type="text" id="sobrenomeAgendamento" placeholder="Sobrenome do Cliente"
+              class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" required>
 
-          <input type="date" id="dataAgendamento"
-            class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" required />
+            <input type="email" id="emailAgendamento" placeholder="Email do Cliente"
+              class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" required>
 
-          <input type="time" id="horaAgendamento"
-            class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" required />
+            <input type="text" id="funcionarioAgendamento" placeholder="Nome do Funcionário"
+              class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" required>
+          </div>
 
-          <select id="statusAgendamento"
-            class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" required>
-            <option value="Confirmado">Confirmado</option>
-            <option value="Pendente">Pendente</option>
-            <option value="Cancelado">Cancelado</option>
-            <option value="Concluído">Concluído</option>
-          </select>
+          <!-- Coluna 2 -->
+          <div class="space-y-3">
+            <input type="text" id="servicoAgendamento" placeholder="Serviço"
+              class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" required>
 
-          <textarea id="observacoesAgendamento" placeholder="Observações..." rows="3"
-            class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300"></textarea>
+            <input type="date" id="dataPagamentos"
+              class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" required>
 
-          <div class="flex justify-end space-x-3 mt-4">
+            <input type="time" id="horaAgendamento" min="08:00" max="20:00"
+              class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" required>
+
+            <select id="statusAgendamento"
+              class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" required>
+              <option value="Confirmado">Confirmado</option>
+              <option value="Pendente">Pendente</option>
+              <option value="Cancelado">Cancelado</option>
+              <option value="Concluído">Concluído</option>
+            </select>
+
+            <textarea id="observacoesAgendamento" placeholder="Observações..." rows="2"
+              class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300"></textarea>
+          </div>
+
+          <!-- Botões -->
+          <div class="col-span-2 flex justify-end gap-3 mt-4">
             <button type="button" id="cancelAgendamentoModal"
               class="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-100">
               Cancelar
@@ -457,16 +411,226 @@
               Salvar
             </button>
           </div>
+
         </form>
       </div>
     </div>
 
-    <!-- Gráfico -->
-    <div class="bg-white p-6 rounded-2xl shadow-md mx-6 mb-6" style="height:400px;">
-      <h3 class="text-xl font-bold mb-4 text-gray-700">Ganhos Mensais (Kz)</h3>
-      <canvas id="lineChart" style="width:100%; height:100%;"></canvas>
+    <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO DE AGENDAMENTO -->
+    <div id="confirmAgendamentoModal"
+      class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div class="bg-white p-6 rounded-xl shadow-xl w-80 text-center">
+        <h3 class="text-lg font-semibold mb-3 text-gray-800">Confirmar exclusão</h3>
+        <p class="text-gray-600 mb-5">Tem certeza que deseja excluir este Agendamento?</p>
+        <div class="flex justify-center gap-3">
+          <button id="cancelDeleteAgendamento"
+            class="px-4 py-2 rounded-lg border hover:bg-gray-100 transition">Cancelar</button>
+          <button id="confirmDeleteAgendamento"
+            class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition">Eliminar</button>
+        </div>
+      </div>
     </div>
-  </div>
+
+
+    <!-- CONTAINER DE FUNCIONÁRIOS -->
+    <div id="funcionariosContainer" class="hidden p-6">
+
+      <!-- Cabeçalho -->
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-2xl font-semibold text-center text-gray-800">Lista de Funcionários</h3>
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+          <button id="addFuncionarioBtn"
+            class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+            + Adicionar Funcionário
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 mb-5">
+        <input id="searchFuncionario" type="text" placeholder="Pesquisar Funcionário"
+          class="flex-1 border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300" />
+      </div>
+
+      <!-- Tabela -->
+      <div class="overflow-x-auto bg-white rounded-xl shadow-md">
+        <table class="min-w-full text-sm text-gray-700 tabela-funcionarios">
+          <thead class="bg-blue-500 text-white text-left">
+            <tr>
+              <th class="px-4 py-3">Nome</th>
+              <th class="px-4 py-3">Sobrenome</th>
+              <th class="px-4 py-3">Email</th>
+              <th class="px-4 py-3">Cargo</th>
+              <th class="px-4 py-3">Salário</th>
+              <th class="px-4 py-3">Ações</th>
+            </tr>
+          </thead>
+
+          <tbody id="funcionariosTableBody" class="divide-y divide-gray-200"></tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- MODAL DE FUNCIONÁRIO -->
+    <div id="funcionarioModal"
+      class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+
+      <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+        <h3 id="funcModalTitle" class="text-xl font-semibold mb-4">Adicionar Funcionário</h3>
+
+        <form id="funcionarioForm" class="space-y-4">
+          <div id="funcFormMessage" class="text-red-600 text-sm mb-2 hidden"></div>
+
+          <input type="hidden" id="funcionarioId" />
+
+          <div class="grid grid-cols-1 gap-3">
+            <input type="text" id="funcNome" placeholder="Nome" class="border px-3 py-2 rounded-lg" required />
+            <input type="text" id="funcSobrenome" placeholder="Sobrenome" class="border px-3 py-2 rounded-lg"
+              required />
+            <input type="email" id="funcEmail" placeholder="Email" class="border px-3 py-2 rounded-lg" required />
+            <input type="text" id="funcCargo" placeholder="Cargo" class="border px-3 py-2 rounded-lg" required />
+            <input type="number" id="funcSalario" placeholder="Salário (KZ)" class="border px-3 py-2 rounded-lg"
+              required />
+          </div>
+
+          <div class="flex justify-end gap-3 mt-4">
+            <button type="button" id="cancelFuncionarioModal"
+              class="px-4 py-2 rounded-lg border hover:bg-gray-100 transition">
+              Cancelar
+            </button>
+
+            <button type="submit" id="saveFuncionarioBtn"
+              class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">
+              Salvar
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO DE FUNCIONÁRIO -->
+    <div id="confirmFuncionarioModal"
+      class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div class="bg-white p-6 rounded-xl shadow-xl w-80 text-center">
+        <h3 class="text-lg font-semibold mb-3 text-gray-800">Confirmar exclusão</h3>
+        <p class="text-gray-600 mb-5">Tem certeza que deseja excluir este Funcionário?</p>
+        <div class="flex justify-center gap-3">
+          <button id="cancelDeleteFuncionario"
+            class="px-4 py-2 rounded-lg border hover:bg-gray-100 transition">Cancelar</button>
+          <button id="confirmDeleteFuncionario"
+            class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition">Eliminar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-6 right-6 z-50 pointer-events-none"></div>
+
+
+    <script>
+
+      // BUSCANDO DADOS DA API
+      async function carregarTotais() {
+        const token = localStorage.getItem("token");
+
+        try {
+          // Total de clientes
+          const resClientes = await fetch("http://localhost:3000/api/private/cliente/count", {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            }
+          });
+          const dataClientes = await resClientes.json();
+          console.log(dataClientes)
+          document.getElementById("totalClientes").textContent = dataClientes.total || 0;
+
+          // Total de serviços
+          const resServicos = await fetch("http://localhost:3000/api/private/servicos/count", {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            }
+          });
+          const dataServicos = await resServicos.json();
+          console.log(dataServicos)
+          document.getElementById("totalServicos").textContent = dataServicos.count || 0;
+
+
+          // Total de Agendamentos
+          const resAgendamentos = await fetch("http://localhost:3000/api/private/agendamento/count", {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            }
+          });
+          const dataAgendamentos = await resAgendamentos.json();
+          console.log(dataAgendamentos)
+          document.getElementById("totalAgendamentos").textContent = dataAgendamentos.count || 0;
+
+
+
+
+          // Total de Funcionario
+          const resFuncionarios = await fetch("http://localhost:3000/api/private/funcionario/count", {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            }
+          });
+          const dataFuncionarios = await resFuncionarios.json();
+
+          console.log(dataFuncionarios)
+          document.getElementById("totalFuncionarios").textContent = dataFuncionarios.count || 0;
+
+
+        } catch (error) {
+          console.error("Erro ao carregar totais:", error);
+        }
+      }
+
+      carregarTotais();
+
+      // Dropdown Configurações
+      const configBtn = document.getElementById("configBtn");
+      const configDropdown = document.getElementById("configDropdown");
+      const configArrow = document.getElementById("configArrow");
+
+      configBtn.addEventListener("click", (e) => {
+        configDropdown.classList.toggle("hidden");
+
+        // Girar seta
+        configArrow.classList.toggle("rotate-180");
+
+        e.stopPropagation();
+      });
+
+      // Fechar ao clicar fora
+      window.addEventListener("click", (e) => {
+        if (!configBtn.contains(e.target) && !configDropdown.contains(e.target)) {
+          configDropdown.classList.add("hidden");
+          configArrow.classList.remove("rotate-180");
+        }
+      });
+
+      document.querySelector("#configDropdown a:first-child").addEventListener("click", (e) => {
+        e.preventDefault();
+
+        // Oculta todos os containers do dashboard
+        document.querySelectorAll("#dashboard > div").forEach(div => div.classList.add("hidden"));
+
+        // Mostra apenas o container de funcionários
+        document.getElementById("funcionariosContainer").classList.remove("hidden");
+
+
+      });
+
+    </script>
+
 </body>
 
 </html>

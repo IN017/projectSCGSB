@@ -4,13 +4,11 @@ const FuncionarioController = require("../../controllers/controllers_funcionario
 const autenticar = require("../../middlewares/auth");
 
 //Rota count - retorna quantidade de clientes
-router.get("/count", autenticar,FuncionarioController.contar);
-
-
-// Rotas privadas (protegidas por JWT)
-router.get("/", autenticar, FuncionarioController.listar);
-router.get("/:id", autenticar, FuncionarioController.buscarPorId);
-router.put("/:id", autenticar, FuncionarioController.atualizar);
-router.delete("/:id", autenticar, FuncionarioController.deletar);
+router.get("/count", FuncionarioController.contar);
+router.post("/cadastrar",  FuncionarioController.criar);
+router.get("/",  FuncionarioController.listar);
+router.get("/:id",  FuncionarioController.buscarPorId);
+router.put("/:id",  FuncionarioController.atualizar);
+router.delete("/:id",  FuncionarioController.deletar);
 
 module.exports = router;

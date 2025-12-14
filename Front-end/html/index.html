@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Salão de Beleza - Home</title>
+  <title>Home - Salão de Beleza </title>
 
   <!-- Tailwind -->
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
@@ -18,15 +18,40 @@
   <!-- JS -->
   <script defer src="../js/clienteMenu.js"></script>
   <script defer src="../js/carousel.js"></script>
-  
+  <script defer src="../js/mobileMenu.js"></script>
+
 
 </head>
 
 <body class="bg-gray-50 text-gray-800">
 
-  <!-- ===== NAVBAR ===== -->
+  <!-- Menu Mobile -->
+  <div id="mobileMenu"
+    class="fixed top-20 bottom-0 left-0 right-0 inset-0 bg-black bg-opacity-60 hidden z-40 md:hidden">
+    <div class="bg-white w-64 h-full shadow-xl p-6 flex flex-col">
+
+      <!-- LINKS -->
+      <div class="flex flex-col space-y-6">
+        <nav class="flex flex-col justify-center space-y-6 ">
+          <a href="index.html#home" class="text-lg text-gray-700 hover:text-blue-600">Início</a>
+          <a href="index.html#servicos" class="text-lg text-gray-700 hover:text-blue-600">Serviços</a>
+          <a href="index.html#sobre" class="text-lg text-gray-700 hover:text-blue-600">Sobre</a>
+          <a href="#contato" class="text-lg text-gray-700 hover:text-blue-600">Contato</a>
+        </nav>
+      </div>
+
+      <!-- BOTÃO NO FUNDO -->
+      <a href="../html/login.html"
+        class="mt-auto bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold text-center hover:bg-blue-700 transition">
+        Login
+      </a>
+
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
   <header class="bg-white shadow-md fixed w-full top-0 left-0 z-50">
-    <div class="container mx-auto flex justify-between items-center py-4 px-6">
+    <div class="container mx-auto flex justify-between items-center py-5 px-6">
       <!-- Logo -->
       <a href="index.html" class="text-3xl font-extrabold text-pink-500 hover:text-blue-500 transition duration-300">
         Salão de <span class="text-blue-700">Beleza</span>
@@ -34,9 +59,8 @@
 
       <!-- Menu -->
       <nav class="hidden md:flex space-x-8 font-medium">
-        <a href="index.html" class="hover:text-blue-600">Início</a>
-        <a href="#servico" class="hover:text-blue-600">Serviços</a>
-        <a href="#agendamento" class="hover:text-blue-600">Agendar</a>
+        <a href="index.html#home" class="hover:text-blue-600">Início</a>
+        <a href="#servicos" class="hover:text-blue-600">Serviços</a>
         <a href="#sobre" class="hover:text-blue-600">Sobre</a>
         <a href="#contato" class="hover:text-blue-600">Contato</a>
       </nav>
@@ -44,12 +68,22 @@
       <div id="menuLinks" class="flex gap-4 items-center"></div>
 
 
-      <!-- Menu Mobile -->
-      <button class="md:hidden text-2xl"><i class="fa fa-bars"></i></button>
+      <button id="openMenu" class="md:hidden text-2xl">
+        <i class="fa fa-bars"></i>
+        </butto>
+
+        <!-- <button onclick="history.forward()" class="text-2xl text-blue-600 hover:text-blue-800">
+          <i class="fa fa-arrow-right"></i>
+        </button> -->
+
+
+
+
+
     </div>
   </header>
 
-  <!-- ===== HERO SECTION / CARROSSEL ===== -->
+  <!-- HERO SECTION / CARROSSEL -->
   <section id="home" class="pt-24 relative">
     <div class="carousel">
       <!-- SLIDE 1 -->
@@ -66,7 +100,7 @@
         <div class="overlay">
           <h2>Cuide-se com estilo</h2>
           <p>Serviços modernos e personalizados para realçar sua beleza natural.</p>
-          <a href="#servicos" class="btn">Nossos Serviços</a>
+          <a href="#servico">Nossos Serviços</a>
         </div>
       </div>
 
@@ -88,7 +122,7 @@
     </div>
   </section>
 
-  <!-- ====== SERVIÇOS ====== -->
+  <!--= SERVIÇOS= -->
   <section id="servicos" class="py-20 bg-white relative">
     <div class="container mx-auto text-center">
       <h2 class="text-3xl font-bold text-blue-600 mb-10">Nossos Serviços</h2>
@@ -103,18 +137,18 @@
         <!-- Carrossel de Serviços -->
         <div id="serviceCarousel" class="flex overflow-x-auto space-x-6 scroll-smooth px-10 py-2 no-scrollbar">
 
-          <!-- ===== Serviço 1 ===== -->
+          <!-- Serviço 1 -->
           <div class="min-w-[300px] bg-white rounded-xl shadow-lg hover:shadow-2xl transition flex-shrink-0">
             <img src="../img/corte.jpg" alt="Corte de Cabelo" class="rounded-t-xl w-full h-60 object-cover">
             <div class="p-4">
               <h3 class="text-xl font-semibold text-gray-800 mb-1">Corte de Cabelo</h3>
               <p class="text-gray-600 mb-2">Transforme seu visual com cortes modernos.</p>
               <ul class="text-left text-gray-700 text-sm space-y-1 mb-4">
-                <li class="flex justify-between"><span>Corte Francês</span><span class="font-semibold text-blue-600">500
+                <li class="flex justify-between"><span>Corte Francês</span><span class="font-semibold text-blue-600">1000
                     Kz</span></li>
-                <li class="flex justify-between"><span>Escovinha</span><span class="font-semibold text-blue-600">100
+                <li class="flex justify-between"><span>Escovinha</span><span class="font-semibold text-blue-600">800
                     Kz</span></li>
-                <li class="flex justify-between"><span>Corte Sombra</span><span class="font-semibold text-blue-600">700
+                <li class="flex justify-between"><span>Corte Sombra</span><span class="font-semibold text-blue-600">500
                     Kz</span></li>
               </ul>
               <a href="../html/corte.htm"
@@ -123,9 +157,9 @@
             </div>
           </div>
 
-          <!-- ===== Serviço 2 ===== -->
+          <!-- Serviço 2 -->
           <div class="min-w-[300px] bg-white rounded-xl shadow-lg hover:shadow-2xl transition flex-shrink-0">
-            <img src="../img/pedicure.jpg" alt="Manicure e Pedicure" class="rounded-t-xl w-full h-60 object-cover">
+            <img src="../img/francesinha.jpg" alt="Manicure e Pedicure" class="rounded-t-xl w-full h-60 object-cover">
             <div class="p-4">
               <h3 class="text-xl font-semibold text-gray-800 mb-1">Manicure & Pedicure</h3>
               <p class="text-gray-600 mb-2">Beleza e cuidado para suas mãos e pés.</p>
@@ -143,7 +177,7 @@
             </div>
           </div>
 
-          <!-- ===== Serviço 3 ===== -->
+          <!-- Serviço 3 -->
           <div class="min-w-[300px] bg-white rounded-xl shadow-lg hover:shadow-2xl transition flex-shrink-0">
             <img src="../img/maquiagem.jpg" alt="Maquiagem" class="rounded-t-xl w-full h-60 object-cover">
             <div class="p-4">
@@ -163,7 +197,7 @@
             </div>
           </div>
 
-          <!-- ===== Serviço 4 ===== -->
+          <!-- Serviço 4 -->
           <div class="min-w-[300px] bg-white rounded-xl shadow-lg hover:shadow-2xl transition flex-shrink-0">
             <img src="../img/tratamento.jpg" alt="Tratamento Capilar" class="rounded-t-xl w-full h-60 object-cover">
             <div class="p-4">
@@ -183,7 +217,7 @@
             </div>
           </div>
 
-          <!-- ===== Serviço 5 ===== -->
+          <!-- Serviço 5 -->
           <div class="min-w-[300px] bg-white rounded-xl shadow-lg hover:shadow-2xl transition flex-shrink-0">
             <img src="../img/design.jpg" alt="Design de Sobrancelhas" class="rounded-t-xl w-full h-60 object-cover">
             <div class="p-4">
@@ -215,17 +249,17 @@
   </section>
 
 
-  <!-- ===== AGENDAMENTO ===== -->
+  <!-- AGENDAMENTO -->
   <section id="agendamento" class="py-20 bg-gradient-to-r from-blue-700 to-blue-500 text-white text-center">
     <h2 class="text-3xl font-bold mb-6">Agende seu horário</h2>
     <p class="text-lg mb-8">Garanta o seu atendimento com nossos melhores profissionais.</p>
-    <a href="../html/agendamento.html"
+    <a href="../html/corte.htm"
       class="bg-white text-blue-700 font-semibold px-8 py-3 rounded-lg hover:bg-gray-100 transition">
       Agendar agora
     </a>
   </section>
 
-  <!-- ====== SOBRE ====== -->
+  <!-- SOBRE -->
   <section id="sobre" class="py-20 bg-white">
     <div class="container mx-auto flex flex-col md:flex-row items-center px-6 gap-8">
       <img src="../img/salao.jpg" alt="Salão" class="rounded-lg shadow-md w-full md:w-1/2 object-cover">
@@ -243,18 +277,34 @@
     </div>
   </section>
 
-  <!-- ===== RODAPÉ ===== -->
-  <footer class="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6 mt-auto">
+  <!-- FOOTER -->
+  <footer class="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-8 mt-auto">
     <div
-      class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center text-center sm:text-left space-y-2 sm:space-y-0">
-      <p class="text-sm">&copy; 2025 Salão de Beleza. Todos os direitos reservados.</p>
-      <div class="flex space-x-4 text-lg">
+      class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center text-center sm:text-left space-y-6 sm:space-y-0">
+
+      <div class="w-full sm:w-auto">
+        <h2 class="font-bold text-lg mb-2">Salão de Beleza</h2>
+        <p>&copy; 2025 Todos os direitos reservados.</p>
+      </div>
+
+      <div class="w-full sm:w-auto " id="contato">
+
+        <h2 class="font-bold text-lg mb-2">Contato</h2>
+        <p><i class="fa fa-phone mr-2"></i> +244 948 211 806</p>
+        <p><i class="fa fa-envelope mr-2"></i> inocenciomateus18@gmail.com</p>
+        <p><i class="fa fa-map-marker-alt mr-2"></i> Benguela, Angola</p>
+      </div>
+
+      <div class="flex space-x-4 text-lg justify-center sm:justify-start w-full sm:w-auto">
         <a href="#" class="hover:text-gray-200"><i class="fab fa-facebook-f"></i></a>
         <a href="#" class="hover:text-gray-200"><i class="fab fa-instagram"></i></a>
         <a href="#" class="hover:text-gray-200"><i class="fab fa-whatsapp"></i></a>
       </div>
+
     </div>
   </footer>
+
+
 
 </body>
 

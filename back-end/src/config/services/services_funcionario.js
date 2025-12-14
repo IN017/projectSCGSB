@@ -6,7 +6,7 @@ const jwt = require("jsonwebtoken");
 const SECRET = process.env.JWT_SECRET || "chave_secreta_segura"; // use variável de ambiente
 
 class FuncionarioService {
-  // ✅ Criar Funcionário
+  // Criar Funcionário
   static async criarFuncionario(dados) {
     try {
       const { nome, sobrenome, cargo, email, senha, salario } = dados;
@@ -74,7 +74,7 @@ class FuncionarioService {
     }
   }
 
-  // ✅ Listar todos
+  // Listar todos
   static async listarFuncionarios() {
     try {
       return await Funcionario.findAll({
@@ -85,7 +85,7 @@ class FuncionarioService {
     }
   }
 
-  // ✅ Buscar por ID
+  // Buscar por ID
   static async buscarPorId(id) {
     try {
       const funcionario = await Funcionario.findByPk(id, {
@@ -98,7 +98,7 @@ class FuncionarioService {
     }
   }
 
-  // ✅ Atualizar
+  // Atualizar
   static async atualizarFuncionario(id, dados) {
     try {
       const funcionario = await Funcionario.findByPk(id);
@@ -115,7 +115,7 @@ class FuncionarioService {
     }
   }
 
-  // ✅ Deletar
+  // Deletar
   static async deletarFuncionario(id) {
     try {
       const funcionario = await Funcionario.findByPk(id);
@@ -128,9 +128,9 @@ class FuncionarioService {
     }
   }
 
-  /**
-   * Retorna a quantidade total de Funcionarios
-   */
+  
+    // Retorna a quantidade total de Funcionarios
+   
   static async contarFuncionarios() {
     try {
       const total = await Funcionario.count();

@@ -1,6 +1,6 @@
 const bcrypt = require("bcryptjs");
 
-const SALT_ROUNDS = 10; // Número de saltos para o hash (mais alto = mais seguro, mas mais lento)
+const SALT_ROUNDS = 10; // Número de saltos para o hash 
 
 module.exports = {
 

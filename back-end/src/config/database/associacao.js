@@ -4,110 +4,36 @@ const Servico = require("../models/model_servico");
 const Agendamento = require("../models/models_agendamento");
 const Pagamento = require("../models/models_pagamento");
 const Cliente = require("../models/models_cliente");
+const Telefone = require("../models/models_telefone")
 
-// ADMINISTRADOR RELATIONSHIPS
-  
-Administrador.hasMany(Funcionario, {
-  foreignKey: "administradorId",
-  as: "funcionarios",
-  onDelete: "CASCADE",
-  onUpdate: "CASCADE",
-});
+// ADMINISTRADOR
+Administrador.hasMany(Funcionario, { foreignKey: "administradorId", as: "funcionarios", onDelete: "CASCADE", onUpdate: "CASCADE" });
+Funcionario.belongsTo(Administrador, { foreignKey: "administradorId", as: "administrador" });
 
-Funcionario.belongsTo(Administrador, {
-  foreignKey: "administradorId",
-  as: "administrador",
-});
+Administrador.hasMany(Servico, { foreignKey: "administradorId", as: "servicos", onDelete: "CASCADE", onUpdate: "CASCADE" });
+Servico.belongsTo(Administrador, { foreignKey: "administradorId", as: "administrador" });
 
-Administrador.hasMany(Servico, {
-  foreignKey: "administradorId",
-  as: "servicos",
-  onDelete: "CASCADE",
-  onUpdate: "CASCADE",
-});
+// FUNCIONÁRIO
+Funcionario.hasMany(Agendamento, { foreignKey: "funcionarioId", as: "agendamentos", onDelete: "CASCADE", onUpdate: "CASCADE" });
+Agendamento.belongsTo(Funcionario, { foreignKey: "funcionarioId", as: "funcionario" });
 
-Servico.belongsTo(Administrador, {
-  foreignKey: "administradorId",
-  as: "administrador",
-});
+// SERVIÇO
+Servico.hasMany(Agendamento, { foreignKey: "servicoId", as: "agendamentos", onDelete: "CASCADE", onUpdate: "CASCADE" });
+Agendamento.belongsTo(Servico, { foreignKey: "servicoId", as: "servico" });
 
- // FUNCIONÁRIO RELATIONSHIPS
+// Cliente  Telefone
+Cliente.hasMany(Telefone, {foreignKey: "id_dono", as:"telefones"});
+Telefone.belongsTo(Cliente, {foreignKey:"id_dono", as:"cliente"})
 
-Funcionario.hasMany(Agendamento, {
-  foreignKey: "funcionarioId",
-  as: "agendamentos",
-  onDelete: "CASCADE",
-  onUpdate: "CASCADE",
-});
+// CLIENTE
+Cliente.hasMany(Agendamento, { foreignKey: "clienteId", as: "agendamentos", onDelete: "CASCADE", onUpdate: "CASCADE" });
+Agendamento.belongsTo(Cliente, { foreignKey: "clienteId", as: "cliente" });
 
-Agendamento.belongsTo(Funcionario, {
-  foreignKey: "funcionarioId",
-  as: "funcionario",
-});
+Cliente.hasMany(Pagamento, { foreignKey: "clienteId", as: "pagamentos", onDelete: "CASCADE", onUpdate: "CASCADE" });
+Pagamento.belongsTo(Cliente, { foreignKey: "clienteId", as: "cliente" });
 
- // SERVIÇO RELATIONSHIPS
- 
-Servico.hasMany(Agendamento, {
-  foreignKey: "servicoId",
-  as: "agendamentos",
-  onDelete: "CASCADE",
-  onUpdate: "CASCADE",
-});
+// AGENDAMENTO ↔ PAGAMENTO
+Agendamento.hasOne(Pagamento, { foreignKey: "agendamentoId", as: "pagamento", onDelete: "CASCADE", onUpdate: "CASCADE" });
+Pagamento.belongsTo(Agendamento, { foreignKey: "agendamentoId", as: "agendamento" });
 
-Agendamento.belongsTo(Servico, {
-  foreignKey: "servicoId",
-  as: "servico",
-});
-
-
-  // CLIENTE RELATIONSHIPS
-  
-Cliente.hasMany(Agendamento, {
-  foreignKey: "clienteId",
-  as: "agendamentos",
-  onDelete: "CASCADE",
-  onUpdate: "CASCADE",
-});
-
-Agendamento.belongsTo(Cliente, {
-  foreignKey: "clienteId",
-  as: "cliente",
-});
-
-Cliente.hasMany(Pagamento, {
-  foreignKey: "clienteId",
-  as: "pagamentos",
-  onDelete: "CASCADE",
-  onUpdate: "CASCADE",
-});
-
-Pagamento.belongsTo(Cliente, {
-  foreignKey: "clienteId",
-  as: "cliente",
-});
-
-
-// AGENDAMENTO & PAGAMENTO (1:1)
-
-Agendamento.hasOne(Pagamento, {
-  foreignKey: "agendamentoId",
-  as: "pagamento",
-  onDelete: "CASCADE",
-  onUpdate: "CASCADE",
-});
-
-Pagamento.belongsTo(Agendamento, {
-  foreignKey: "agendamentoId",
-  as: "agendamento",
-});
-
-// EXPORTAÇÃO DE TODOS OS MODELOS
-
-module.exports = {
-  Administrador,
-  Funcionario,
-  Servico,
-  Agendamento,
-  Pagamento,
-  Cliente,
-};
+module.exports = { Administrador, Funcionario, Servico, Agendamento, Pagamento, Cliente };

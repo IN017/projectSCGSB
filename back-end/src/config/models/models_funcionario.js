@@ -1,6 +1,8 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../database/db");
 
+// Modelo do Funcionario
+
 const Funcionario = sequelize.define(
   "Funcionario",
   {

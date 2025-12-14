@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agendamento - Salão Bela Vida</title>
+  <title>Agendamento - Salão  de Beleza</title>
 
   <!-- Tailwind CSS -->
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
@@ -11,20 +12,49 @@
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-  <!-- CSS externo -->
-  <link rel="stylesheet" href="../css/agendamento.css">
+  <!-- CSS -->
 
+  <link rel="stylesheet" href="../css/agendamento.css">
   <!-- JS -->
   <script defer src="../js/auth.js"></script>
   <script defer src="../js/agendamento.js"></script>
   <script defer src="../js/clienteMenu.js"></script>
-
+  <script src="../js/mobileMenu.js"></script>
 </head>
-<body class="bg-gray-50 text-gray-800">
 
-  <!-- ===== NAVBAR ===== -->
+<body class="bg-gray-50 text-gray-800">
+  <!-- Menu Mobile -->
+  <div id="mobileMenu"
+    class="fixed top-20 bottom-0 left-0 right-0 inset-0 bg-black bg-opacity-60 hidden z-40 md:hidden">
+    <div class="bg-white w-64 h-full shadow-xl p-6 flex flex-col">
+
+      <!-- LINKS -->
+      <div class="flex flex-col space-y-6">
+        <nav class="flex flex-col justify-center space-y-6 ">
+          <a href="index.html#home" class="text-lg text-gray-700 hover:text-blue-600">Início</a>
+          <a href="index.html#servicos" class="text-lg text-gray-700 hover:text-blue-600">Serviços</a>
+          <a href="index.html#sobre" class="text-lg text-gray-700 hover:text-blue-600">Sobre</a>
+          <a href="#contato" class="text-lg text-gray-700 hover:text-blue-600">Contato</a>
+        </nav>
+      </div>
+
+      <!-- BOTÃO NO FUNDO -->
+      <a href="../html/login.html"
+        class="mt-auto bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold text-center hover:bg-blue-700 transition">
+        Login
+      </a>
+
+    </div>
+  </div>
+
+  <!--  NAVBAR  -->
   <header class="bg-white shadow-md fixed w-full top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="max-w-7xl mx-auto px-4 py-5 flex items-center justify-between">
+      <!-- <button onclick="history.back()" class="text-2xl text-blue-600 hover:text-blue-800"> 
+        <i class="fa fa-arrow-left"></i>
+      </button>-->
+
+
       <a href="index.html" class="flex items-center space-x-2 group">
         <span class="text-3xl font-extrabold text-pink-500 group-hover:text-blue-500 transition duration-300">
           Salão de <span class="text-blue-700">Beleza</span>
@@ -32,49 +62,35 @@
       </a>
 
       <nav class="hidden md:flex space-x-6 text-gray-700">
-        <a href="index.html" class="hover:text-blue-600">Início</a>
-        <a href="servicos.html" class="hover:text-blue-600">Serviços</a>
-        <a href="sobre.html" class="hover:text-blue-600">Sobre</a>
-        <a href="contactos.html" class="hover:text-blue-600">Contactos</a>
+        <a href="index.html#home" class="hover:text-blue-600 font-medium">Início</a>
+        <a href="index.html#servicos" class="hover:text-blue-600 font-medium">Serviços</a>
+        <a href="index.html#sobre" class="hover:text-blue-600 font-medium">Sobre</a>
+        <a href="#contato" class="hover:text-blue-600 font-medium">Contato</a>
       </nav>
-
       <div id="menuLinks" class="flex gap-4 items-center"></div>
+
+      <button id="openMenu" class="md:hidden text-2xl">
+        <i class="fa fa-bars"></i>
+        </butto>
+
     </div>
   </header>
 
   <main class="pt-24 pb-20 max-w-6xl mx-auto px-4">
 
-    <!-- ===== STEPPER ===== -->
-    <div class="flex items-center justify-center mb-10 space-x-4">
-      <div class="flex items-center space-x-2">
-        <div class="w-8 h-8 flex items-center justify-center rounded-full bg-blue-600 text-white font-bold">1</div>
-        <span class="font-semibold text-blue-600">Agendamento</span>
-      </div>
-     
-      <div class="w-10 h-0.5 bg-gray-300"></div>
-      <div class="flex items-center space-x-2">
-        <div class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-300 text-white font-bold">2</div>
-        <span class="font-semibold text-gray-400">Confirmação</span>
-      </div>
-    </div>
-
-    <!-- ===== FORMULÁRIO E AGENDA ===== -->
+    <!--  FORMULÁRIO E AGENDA  -->
     <div class="grid md:grid-cols-2 gap-10">
 
       <!-- FORMULÁRIO DE AGENDAMENTO -->
       <form id="form-agendamento" class="bg-white shadow-lg rounded-xl p-6">
         <h2 class="text-2xl font-bold text-blue-600 mb-4">Agende o seu atendimento</h2>
 
-        <!-- Dados do serviço -->
-        <div id="servico-info" class="mb-4 bg-blue-50 p-4 rounded-lg">
-          <!-- Inserido dinamicamente pelo JS -->
-        </div>
+        <div id="servico-info" class="mb-4 bg-blue-50 p-4 rounded-lg"></div>
 
-        <!-- Data -->
         <label class="block text-gray-700 font-medium mb-1">Data</label>
-        <input id="data" type="date" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-600 mb-4" />
+        <input id="data" type="date"
+          class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-600 mb-4" />
 
-        <!-- Atendimento -->
         <label class="block text-gray-700 font-medium mb-1">Atendimento</label>
         <div class="flex gap-4 mb-4">
           <label class="flex items-center space-x-2">
@@ -83,46 +99,103 @@
           </label>
         </div>
 
-        <!-- Horários -->
         <label class="block text-gray-700 font-medium mb-1">Horário</label>
         <div id="horarios" class="grid grid-cols-4 gap-2 mb-4"></div>
 
-        <!-- Observações -->
         <label for="observacao" class="block text-gray-700 font-medium mb-1">Observações (opcional)</label>
-        <textarea name="observacao" id="observacao" rows="3" placeholder="Ex: Quero um corte mais curto na lateral..." class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-6"></textarea>
+        <textarea name="observacao" id="observacao" rows="3" placeholder="Ex: Quero um corte mais curto na lateral..."
+          class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-6"></textarea>
 
-        <!-- Botão enviar -->
-        <button type="submit" class="bg-blue-600 text-white font-semibold px-6 py-2 rounded-lg hover:bg-blue-700 transition w-full">
+        <button type="submit"
+          class="bg-blue-600 text-white font-semibold px-6 py-2 rounded-lg hover:bg-blue-700 transition w-full">
           Confirmar Agendamento
         </button>
       </form>
 
-      <!-- AGENDA DO PROFISSIONAL -->
+      <!-- MEUS AGENDAMENTOS -->
       <div class="bg-white shadow-lg rounded-xl p-6">
-        <h3 class="text-xl font-bold text-blue-600 mb-3">Agenda do profissional</h3>
-        <p class="text-gray-500 mb-4">Horários ocupados em <span id="data-selecionada">--/--/----</span></p>
-        <div id="agenda-profissional" class="bg-gray-100 p-4 rounded-lg text-center text-gray-600">
-          Nenhum horário ocupado nesta data
+        <h3 class="text-2xl font-bold text-blue-600 mb-4">O seu agendamento</h3>
+        <table class="min-w-full text-sm text-gray-700">
+          <thead class="bg-blue-500 text-white text-left">
+            <tr>
+              <th class="px-4 py-3">Data</th>
+              <th class="px-4 py-3">Hora</th>
+              <th class="px-4 py-3">Serviço</th>
+              <th class="px-4 py-3">Profissional</th>
+              <th class="px-4 py-3 text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-agendamentos" class="dvide-y divide-gray-200">
+            <tr>
+
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- MODAL DE CONFIRMAÇÃO -->
+      <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black bg-opacity-40">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+          <h4 id="confirm-modal-title" class="text-lg font-semibold mb-2">Confirmar ação</h4>
+          <p id="confirm-modal-body" class="text-gray-600 mb-4">Tem a certeza?</p>
+          <div class="flex justify-end gap-3">
+            <button id="confirm-cancel" class="px-4 py-2 rounded border border-gray-300">Cancelar</button>
+            <button id="confirm-ok" class="px-4 py-2 rounded bg-red-600 text-white hover:bg-red-700">Eliminar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL DE EDIÇÃO -->
+      <div id="modal-editar" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+        <div class="bg-white p-6 rounded-lg w-96 shadow-xl">
+          <h3 class="text-xl font-bold mb-4 text-blue-600">Atualizar Agendamento</h3>
+
+          <label class="block mb-1">Nova data</label>
+          <input id="edit-data" type="date" class="w-full border p-2 rounded mb-3">
+
+          <label class="block mb-1">Nova hora</label>
+          <input id="edit-hora" type="time" min="08:00" max="20:00" class="w-full border p-2 rounded mb-3" required>
+
+          <div class="flex justify-end gap-3">
+            <button id="cancelar-edit" class="px-4 py-2 bg-gray-400 rounded text-white">Cancelar</button>
+            <button id="salvar-edit" class="px-4 py-2 bg-blue-600 rounded text-white">Salvar</button>
+          </div>
         </div>
       </div>
 
     </div>
   </main>
 
-  <!-- ===== TOAST ===== -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 pointer-events-none"></div>
 
-  <!-- ===== RODAPÉ ===== -->
-  <footer class="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6 mt-auto">
-    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center text-center sm:text-left space-y-2 sm:space-y-0">
-      <p class="text-sm">&copy; 2025 Salão de Beleza. Todos os direitos reservados.</p>
-      <div class="flex space-x-4 text-lg">
+  <!-- FOOTER -->
+  <footer class="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-8 mt-auto">
+    <div
+      class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center text-center sm:text-left space-y-6 sm:space-y-0">
+
+      <div class="w-full sm:w-auto">
+        <h2 class="font-bold text-lg mb-2">Salão de Beleza</h2>
+        <p>&copy; 2025 Todos os direitos reservados.</p>
+      </div>
+
+      <div class="w-full sm:w-auto" id="contato">
+        <h2 class="font-bold text-lg mb-2">Contato</h2>
+        <p><i class="fa fa-phone mr-2"></i> +244 948 211 806</p>
+        <p><i class="fa fa-envelope mr-2"></i> inocenciomateus18@gmail.com</p>
+        <p><i class="fa fa-map-marker-alt mr-2"></i> Benguela, Angola</p>
+      </div>
+
+      <div class="flex space-x-4 text-lg justify-center sm:justify-start w-full sm:w-auto">
         <a href="#" class="hover:text-gray-200"><i class="fab fa-facebook-f"></i></a>
         <a href="#" class="hover:text-gray-200"><i class="fab fa-instagram"></i></a>
         <a href="#" class="hover:text-gray-200"><i class="fab fa-whatsapp"></i></a>
       </div>
+
     </div>
   </footer>
 
+
+
 </body>
+
 </html>

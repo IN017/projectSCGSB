@@ -1,7 +1,7 @@
 const { Sequelize } = require("sequelize");
 require("dotenv").config();
 
-/**
+/*
  * Cria a conexão com o banco de dados MySQL usando Sequelize.
  * As variáveis de ambiente são carregadas do arquivo .env.
  */
@@ -15,8 +15,8 @@ const sequelize = new Sequelize(
     logging: process.env.NODE_ENV === "development" ? console.log : false, // Log só em dev
     define: {
       freezeTableName: true,   // Evita pluralização automática
-      underscored: true, 
-            // Usa nomes_de_colunas com underscore
+      underscored: true, // Usa nomes_de_colunas com underscore
+            
     },
     pool: {
       max: 10,        // Máximo de conexões no pool

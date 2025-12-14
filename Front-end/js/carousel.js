@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-// ===== Carrossel dos Serviços =====
+//  Carrossel dos Serviços 
 document.addEventListener("DOMContentLoaded", () => {
     const carousel = document.getElementById("serviceCarousel");
     const prev = document.getElementById("prevService");

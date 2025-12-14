@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil do Administrador</title>
+
+  <!-- Tailwind -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <script defer src="../js/perfil_admin.js"></script>
+</head>
+
+<body class="bg-gray-100">
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-4 right-4 px-4 py-2 rounded-lg shadow-xl text-white z-50 transition-all">
+  </div>
+
+  <!-- HEADER -->
+  <header class="bg-white shadow-md p-4 flex items-center gap-4 border-b">
+    <button onclick="history.back()" class="text-2xl text-blue-600 hover:text-blue-800 transition">
+      <i class="fa fa-arrow-left"></i>
+    </button>
+
+    <h1 class="text-2xl font-semibold text-gray-800">Administrador</h1>
+
+    <!-- MENU DO ADMIN -->
+    <div class="relative ml-auto">
+      <button id="userMenuBtn"
+        class="bg-blue-600 text-white px-4 py-2 rounded-xl font-medium flex items-center gap-2 shadow hover:bg-blue-700 transition">
+        <i class="fa fa-user"></i>
+        <span id="adminName">Administrador</span>
+        <i class="fa fa-caret-down"></i>
+      </button>
+
+      <div id="userDropdown"
+        class="hidden absolute right-0 mt-2 w-52 bg-white border shadow-lg rounded-xl overflow-hidden">
+        <a href="perfil_admin.html" class="block px-4 py-3 hover:bg-gray-100 text-gray-700 transition font-medium">
+          Perfil
+        </a>
+
+        <button id="logoutSidebar"
+          class="w-full text-left px-4 py-3 text-red-600 hover:bg-red-100 transition font-medium">
+          Sair
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CARD -->
+  <div class="max-w-2xl mx-auto mb-8 bg-white shadow-xl rounded-2xl mt-8 p-8 border">
+
+    <!-- FOTO -->
+    <div class="flex flex-col items-center mb-8">
+      <div class="relative group">
+        <img id="fotoPerfil" src="../img/user-default.png"
+          class="w-36 h-36 rounded-full object-cover border-4 border-blue-500 shadow-lg group-hover:opacity-80 transition">
+
+        <label for="inputFoto"
+          class="absolute bottom-0 right-0 bg-blue-600 text-white p-2 rounded-full shadow cursor-pointer hover:bg-blue-700 transition">
+          <i class="fa fa-camera"></i>
+        </label>
+      </div>
+
+      <input type="file" id="inputFoto" accept="image/*" class="hidden">
+
+      <h2 class="text-xl font-semibold mt-4 text-gray-700">Dados do Administrador</h2>
+    </div>
+
+    <!-- TABELA -->
+    <div class="space-y-4">
+
+      <div class="flex justify-between border-b pb-3">
+        <span class="font-medium text-gray-600">Nome</span>
+        <span contenteditable="true" id="campoNome" class="font-semibold text-gray-800"></span>
+      </div>
+
+      <div class="flex justify-between border-b pb-3">
+        <span class="font-medium text-gray-600">Sobrenome</span>
+        <span contenteditable="true" id="campoSobrenome" class="font-semibold text-gray-800"></span>
+      </div>
+
+      <div class="flex justify-between border-b pb-3">
+        <span class="font-medium text-gray-600">Email</span>
+        <span contenteditable="true" id="campoEmail" class="font-semibold text-gray-800"></span>
+      </div>
+
+    </div>
+
+    <!-- BOTÃO -->
+    <div class="flex justify-center mt-8">
+      <button id="btnAtualizar"
+        class="bg-green-600 text-white px-7 py-3 rounded-xl text-lg font-medium shadow hover:bg-green-700 transition">
+        Atualizar Dados
+      </button>
+    </div>
+
+  </div>
+
+</body>
+
+</html>

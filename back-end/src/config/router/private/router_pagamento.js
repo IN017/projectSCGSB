@@ -5,9 +5,6 @@ const autenticar = require("../../middlewares/auth"); // protege rotas
 
 //Rota count - retorna quantidade de clientes
 router.get("/count", autenticar,PagamentoController.contar);
-
-
-// Rotas protegidas com JWT
 router.post("/", autenticar, PagamentoController.criar);
 router.get("/", autenticar,PagamentoController.listar);
 router.get("/:id", autenticar,PagamentoController.buscar);

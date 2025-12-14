@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", async () => {
+  const API_URL = "http://localhost:3000/api/private/admin";
   const sidebar = document.getElementById("sidebar");
   const dashboard = document.getElementById("dashboard");
   const closeBtn = document.getElementById("closeSidebar");
@@ -7,7 +8,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const logoutSidebar1 = document.getElementById("logoutSidebar1")
   const toastContainer = document.getElementById("toastContainer");
 
-  // === Sidebar ===
+  // Sidebar 
   const sidebarWidth = sidebar.offsetWidth + "px";
   dashboard.style.marginLeft = "0";
   openBtn.style.display = "none";
@@ -22,7 +23,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     openBtn.style.display = "none";
   });
 
-  // === Logout ===
+  
+
+  //  Logout 
   logoutSidebar.addEventListener("click", () => {
     localStorage.clear();
     showToast("Sessão encerrada com sucesso.", "success");
@@ -35,17 +38,54 @@ document.addEventListener("DOMContentLoaded", async () => {
     setTimeout(() => (window.location.href = "login.html"), 1500);
   });
 
-  // === Autenticação ===
+  //  Autenticação 
   const token = localStorage.getItem("token");
   const adminData = JSON.parse(localStorage.getItem("admin"));
+  const adminId = adminData.id
 
   if (!token || !adminData) {
     window.location.href = "login.html";
     return;
   }
 
+
+async function pegaradmin(){
+  try {
+    const res = await fetch(`${API_URL}/${adminId}`, {
+            headers: { Authorization: `Bearer ${token}` }
+    });
+
+    const adminAtual = await res.json();
+    document.getElementById("adminName").textContent = `${adminAtual.nome} ${adminAtual.sobrenome}`;
+} catch (err) {
+  console.error(err);
+  
+}
+}
+
+pegaradmin();
+
+
   // Mostrar nome do admin
   document.getElementById("adminName").textContent = `${adminData.nome} ${adminData.sobrenome}`;
+
+  // Dropdown do usuário
+  const userMenuBtn = document.getElementById("userMenuBtn");
+  const userDropdown = document.getElementById("userDropdown");
+
+  userMenuBtn.addEventListener("click", (e) => {
+    userDropdown.classList.toggle("hidden");
+    e.stopPropagation();
+  });
+
+  window.addEventListener("click", (e) => {
+    if (!userMenuBtn.contains(e.target) && !userDropdown.contains(e.target)) {
+      userDropdown.classList.add("hidden");
+    }
+  });
+
+
+
 
   // Verifica se o token ainda é válido
   try {
@@ -61,21 +101,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     showToast("Erro ao conectar com o servidor.", "error");
   }
 
-  // === Dropdown do usuário ===
-  const userMenuBtn = document.getElementById("userMenuBtn");
-  const userDropdown = document.getElementById("userDropdown");
 
-  userMenuBtn.addEventListener("click", () => {
-    userDropdown.classList.toggle("hidden");
-  });
 
-  window.addEventListener("click", (e) => {
-    if (!userMenuBtn.contains(e.target) && !userDropdown.contains(e.target)) {
-      userDropdown.classList.add("hidden");
-    }
-  });
-
-  // === Toast notifications ===
+  // Toast notificatiocao
   function showToast(mensagem, tipo = "info") {
     const cores = {
       success: "bg-green-500",
@@ -94,104 +122,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     }, 3000);
   }
 
-  // === Gráfico ===
-  const ctx = document.getElementById("lineChart").getContext("2d");
-  new Chart(ctx, {
-    type: "line",
-    data: {
-      labels: ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"],
-      datasets: [
-        {
-          label: "Ganhos",
-          data: [1200, 2100, 1600, 2600, 3200, 4100, 3800, 4300, 3700, 4600, 4900, 5200],
-          borderColor: "#2563eb",
-          backgroundColor: "rgba(37,99,235,0.1)",
-          fill: true,
-          tension: 0.4,
-        },
-      ],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: true }, tooltip: { enabled: true } },
-      scales: { y: { beginAtZero: true } },
-    },
-  });
 
-
-  async function carregarTotais() {
-    const token = localStorage.getItem("token");
-
-    try {
-      // Total de clientes
-      const resClientes = await fetch("http://localhost:3000/api/private/cliente/count", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        }
-      });
-      const dataClientes = await resClientes.json();
-      document.getElementById("totalClientes").textContent = dataClientes.count || 0;
-
-      // Total de serviços
-      const resServicos = await fetch("http://localhost:3000/api/private/servicos/count", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        }
-      });
-      const dataServicos = await resServicos.json();
-      document.getElementById("totalServicos").textContent = dataServicos.count || 0;
-
-      // Total de Agendamentos
-      const resAgendamentos = await fetch("http://localhost:3000/api/private/agendamento/count", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        }
-      });
-      const dataAgendamentos = await resAgendamentos.json();
-      document.getElementById("totalAgendamentos").textContent = dataAgendamentos.count || 0;
-
-      // Total de Pagamento
-      const resPagamentos = await fetch("http://localhost:3000/api/private/pagamento/count", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        }
-      });
-      const dataPagamentos = await resPagamentos.json();
-      document.getElementById("totalPagamentos").textContent = dataPagamentos.count || 0;
-
-
-      // Total de Funcionario
-      const resFuncionarios = await fetch("http://localhost:3000/api/private/funcionario/count", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        }
-      });
-      const dataFuncionarios = await resFuncionarios.json();
-      document.getElementById("totalFuncionarios").textContent = dataFuncionarios.count || 0;
-
-
-    } catch (error) {
-      console.error("Erro ao carregar totais:", error);
-    }
-  }
-
-  carregarTotais();
 });
 
 
 
-// === SEÇÃO DE CLIENTE ===
+
+
+// SEÇÃO DE CLIENTE 
 (async function () {
   const API_URL = "http://localhost:3000/api/private/cliente";
   const PUBLIC_URL = "http://localhost:3000/api/public/cliente/cadastrar";
@@ -259,7 +197,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   });
 
-  // --- Garantir que o link de clientes funcione mesmo se mudar de nome no menu
+  //  Garantir que o link de clientes funcione mesmo se mudar de nome no menu
   const clientesLink =
     document.getElementById("menuClientes") ||
     document.querySelector('[data-section="clientes"]') ||
@@ -276,7 +214,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // --- Carregar clientes da API
+  // Carregar clientes da API
   async function carregarClientes() {
     clientesTableBody.innerHTML = `
     <tr><td colspan="8" class="text-center py-4 text-gray-600">Carregando...</td></tr>
@@ -302,22 +240,21 @@ document.addEventListener("DOMContentLoaded", async () => {
       data.forEach((c) => {
         const tr = document.createElement("tr");
         tr.className = "hover:bg-gray-50 transition";
-        const ino = "corte de cabelo "
+
 
         tr.innerHTML = `
   <td class="px-4 py-2 w-1/8 text-center">${c.nome}</td>
   <td class="px-4 py-2 w-1/8 text-center">${c.sobrenome}</td>
   <td class="px-4 py-2 w-1/8 text-center">${c.email}</td>
   <td class="px-4 py-2 w-1/8 text-center">${c.telefone}</td>
-  <td class="px-4 py-2 w-1/8 text-center">${c.servicos?.length || ino}</td>
-  <td class="px-4 py-2 w-1/8 text-center">${c.agendamentos?.length || ino}</td>
-  <td class="px-4 py-2 w-1/8 text-center">${c.pagamentos?.length || ino}</td>
+  
+
   <td class="px-4 py-2 w-1/8 text-center">
     <div class="inline-flex gap-2 justify-center items-center">
-      <button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition shadow-sm"
-        onclick="abrirModalCliente(${c.id}, true)">Atualizar</button>
-      <button class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition shadow-sm"
-        onclick="abrirConfirmarExclusao(${c.id})">Eliminar</button>
+      <button class="text-blue-600 hover:text-blue-700"
+        onclick="abrirModalCliente(${c.id}, true)"><i class="fa fa-edit"></i></button>
+      <button class="text-red-600 hover:text-red-700"
+        onclick="abrirConfirmarExclusao(${c.id})"><i class="fa fa-trash"></i></button>
     </div>
   </td>
 `;
@@ -339,7 +276,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
 
-  // --- Abrir modal de cliente
+  // Abrir modal de cliente
   window.abrirModalCliente = async (id = null, editar = false) => {
     clienteForm.reset();
     clienteModal.classList.remove("hidden");
@@ -363,7 +300,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   cancelModal.addEventListener("click", () => clienteModal.classList.add("hidden"));
 
 
-  // --- Salvar cliente
+  // Salvar cliente
   clienteForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
@@ -452,7 +389,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  // --- Botão Cancelar
+  // Botão Cancelar
   const cancelModalBtn = document.getElementById("cancelModal");
   cancelModalBtn.addEventListener("click", () => {
     clienteModal.classList.add("hidden");
@@ -467,7 +404,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
 
-  // --- Confirmar exclusão
+  // Confirmar exclusão
   window.abrirConfirmarExclusao = (id) => {
     idToDelete = id;
     confirmModal.classList.remove("hidden");
@@ -486,27 +423,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  /*if (searchCliente) {
-    searchCliente.addEventListener("input", (e) => {
-      // recarrega a tabela e filtra no front (pêssego: para grandes volumes faz filtro no backend)
-      carregarClientes().then(() => {
-        const q = e.target.value.toLowerCase();
-        if (!q) return ; // nada a filtrar
-        Array.from(clientesTableBody.querySelectorAll("#clientesTableBody tr")).forEach(tr => {
-          const text = tr.innerText.toLowerCase();
-          tr.style.display = text.includes(q) ? "" : clientesTableBody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-gray-500">Nenhum cliente encontrado.</td></tr>`;
-        });
-      });
-    });
-  }
-  
- 
-  searchCliente.addEventListener("input", (e) => {
-    const q = e.target.value.toLowerCase();
-    document.querySelectorAll("#clientesTableBody tr").forEach((tr) => {
-      tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none";
-    });
-  });*/
 
   if (searchCliente) {
     searchCliente.addEventListener("input", (e) => {
@@ -515,12 +431,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       let encontrou = false;
 
-      // Remove mensagem antiga de "nenhum encontrado"
+      
       const mensagem = clientesTableBody.querySelector(".nenhum-encontrado");
       if (mensagem) mensagem.remove();
 
       linhas.forEach(tr => {
-        const nomeTd = tr.querySelector("td"); // primeira coluna
+        const nomeTd = tr.querySelector("td"); 
         if (!nomeTd) return;
 
         const nome = nomeTd.innerText.toLowerCase().trim();
@@ -554,6 +470,290 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
 
+//  SEÇÃO DE FUNCIONÁRIOS 
+(async function () {
+  const API_FUNC = "http://localhost:3000/api/private/funcionario";
+  const PUBLIC_FUNC = "http://localhost:3000/api/private/funcionario/cadastrar";
+  const token = localStorage.getItem("token");
+
+  // Elementos
+  const funcionariosTableBody = document.getElementById("funcionariosTableBody");
+  const addFuncionarioBtn = document.getElementById("addFuncionarioBtn");
+  const funcionarioModal = document.getElementById("funcionarioModal");
+  const funcModalTitle = document.getElementById("funcModalTitle");
+  const funcionarioForm = document.getElementById("funcionarioForm");
+  const cancelFuncionarioModal = document.getElementById("cancelFuncionarioModal");
+  const saveFuncionarioBtn = document.getElementById("saveFuncionarioBtn");
+  const searchFuncionario = document.getElementById("searchFuncionario");
+
+  const funcionarioId = document.getElementById("funcionarioId");
+  const funcNome = document.getElementById("funcNome");
+  const funcSobrenome = document.getElementById("funcSobrenome");
+  const funcEmail = document.getElementById("funcEmail");
+  const funcCargo = document.getElementById("funcCargo");
+  const funcSalario = document.getElementById("funcSalario");
+
+  const admin = JSON.parse(localStorage.getItem("admin"))
+  const administradorId = admin?.id;
+
+  function showToast(msg, type = "info") {
+    console.log(`[${type}] ${msg}`);
+  }
+
+  // ABRIR MODAL
+  addFuncionarioBtn.addEventListener("click", () => abrirModalFuncionario(null, false));
+
+  // FUNÇÃO PARA ABRIR MODAL
+  window.abrirModalFuncionario = async (id = null, editar = false) => {
+    funcionarioForm.reset();
+    funcionarioModal.classList.remove("hidden");
+    funcModalTitle.textContent = editar ? "Editar Funcionário" : "Adicionar Funcionário";
+
+    if (editar) {
+      try {
+        const res = await fetch(`${API_FUNC}/${id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const json = await res.json();
+        const f = json.dados;
+
+        funcionarioId.value = f.id;
+        funcNome.value = f.nome;
+        funcSobrenome.value = f.sobrenome;
+        funcEmail.value = f.email;
+        funcCargo.value = f.cargo;
+        funcSalario.value = f.salario;
+
+      } catch {
+        showToast("Erro ao carregar funcionário.", "error");
+      }
+    } else {
+      funcionarioId.value = "";
+    }
+  };
+
+  // FECHAR MODAL
+  cancelFuncionarioModal.addEventListener("click", () => {
+    funcionarioModal.classList.add("hidden");
+    funcionarioForm.reset();
+  });
+
+  window.addEventListener("click", (e) => {
+    if (e.target === funcionarioModal) {
+      funcionarioModal.classList.add("hidden");
+      funcionarioForm.reset();
+    }
+  });
+
+  // CARREGAR FUNCIONÁRIOS
+  async function carregarFuncionarios() {
+    funcionariosTableBody.innerHTML = `
+      <tr><td colspan="6" class="text-center py-4 text-gray-600">Carregando...</td></tr>
+    `;
+
+    try {
+      const res = await fetch(API_FUNC, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error("Erro ao buscar funcionários");
+
+      const json = await res.json();
+      const funcionarios = json.dados;
+      
+      // Mostra os dados da tabela por ordem Alfabetica
+      funcionarios.sort((a, b) =>
+      a.nome.localeCompare(b.nome, "pt", {sensitivity:"base"}))
+
+      funcionariosTableBody.innerHTML = "";
+
+      if (!Array.isArray(funcionarios) || funcionarios.length === 0) {
+        funcionariosTableBody.innerHTML = `
+          <tr><td colspan="6" class="text-center py-4 text-gray-500">Nenhum funcionário encontrado.</td></tr>
+        `;
+        return;
+      }
+
+      funcionarios.forEach(f => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-gray-50 transition";
+
+        tr.innerHTML = `
+          <td class="px-4 py-3">${f.nome}</td>
+          <td class="px-4 py-3">${f.sobrenome}</td>
+          <td class="px-4 py-3">${f.email}</td>
+          <td class="px-4 py-3">${f.cargo}</td>
+          <td class="px-4 py-3">${f.salario} KZ</td>
+          <td class="px-4 py-3 flex gap-3">
+            <button class="text-blue-600 hover:text-blue-700" onclick="abrirModalFuncionario('${f.id}', true)">
+              <i class="fa fa-edit"></i>
+            </button>
+            <button class="text-red-600 hover:text-red-700" onclick="apagarFuncionario('${f.id}')">
+              <i class="fa fa-trash"></i>
+            </button>
+          </td>
+        `;
+        funcionariosTableBody.appendChild(tr);
+      });
+
+    } catch (error) {
+      console.error(error);
+      funcionariosTableBody.innerHTML = `
+        <tr><td colspan="6" class="text-center py-4 text-red-600">Erro ao carregar funcionários.</td></tr>
+      `;
+      showToast("Erro ao carregar funcionários", "error");
+    }
+  }
+
+  carregarFuncionarios();
+
+  // PESQUISA
+  if (searchFuncionario) {
+    searchFuncionario.addEventListener("input", (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const linhas = funcionariosTableBody.querySelectorAll("tr");
+
+      let encontrou = false;
+
+      // Remove mensagem antiga de "nenhum encontrado"
+      const mensagem = funcionariosTableBody.querySelector(".nenhum-encontrado");
+      if (mensagem) mensagem.remove();
+
+      linhas.forEach(tr => {
+        const nomeTd = tr.querySelector("td"); // primeira coluna (Nome)
+        if (!nomeTd) return;
+
+        const nome = nomeTd.innerText.toLowerCase().trim();
+
+        if (q === "" || nome.startsWith(q)) {
+          tr.style.display = "";
+          encontrou = true;
+        } else {
+          tr.style.display = "none";
+        }
+      });
+
+      // Se não encontrou nenhum funcionário, mostra mensagem
+      if (!encontrou && q !== "") {
+        const row = document.createElement("tr");
+        row.classList.add("nenhum-encontrado");
+
+        row.innerHTML = `
+          <td colspan="6" class="text-center py-4 text-gray-500">
+            Nenhum funcionário encontrado.
+          </td>
+        `;
+
+        funcionariosTableBody.appendChild(row);
+      }
+    });
+  }
+
+  // MODAL DE CONFIRMAÇÃO DE EXCLUSÃO DE FUNCIONÁRIO
+  const confirmFuncionarioModal = document.getElementById("confirmFuncionarioModal");
+  const cancelDeleteFuncionario = document.getElementById("cancelDeleteFuncionario");
+  const confirmDeleteFuncionario = document.getElementById("confirmDeleteFuncionario");
+
+  let funcionarioParaExcluir = null;
+
+  // Substituir a função antiga de apagar
+  window.apagarFuncionario = (id) => {
+    funcionarioParaExcluir = id;
+    confirmFuncionarioModal.classList.remove("hidden");
+  };
+
+  // Cancelar exclusão
+  cancelDeleteFuncionario.addEventListener("click", () => {
+    funcionarioParaExcluir = null;
+    confirmFuncionarioModal.classList.add("hidden");
+  });
+
+  // Confirmar exclusão
+  confirmDeleteFuncionario.addEventListener("click", async () => {
+    if (!funcionarioParaExcluir) return;
+
+    try {
+      const res = await fetch(`${API_FUNC}/${funcionarioParaExcluir}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error("Erro ao deletar funcionário");
+
+      showToast("Funcionário eliminado.", "success");
+      carregarFuncionarios();
+
+    } catch {
+      showToast("Erro ao deletar funcionário.", "error");
+    } finally {
+      funcionarioParaExcluir = null;
+      confirmFuncionarioModal.classList.add("hidden");
+    }
+  });
+
+  // SALVAR FUNCIONÁRIO
+  funcionarioForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+
+
+    const id = funcionarioId.value;
+    const payload = {
+      nome: funcNome.value,
+      sobrenome: funcSobrenome.value,
+      email: funcEmail.value,
+      cargo: funcCargo.value,
+      salario: funcSalario.value,
+      administradorId
+    };
+
+    if (!id) payload.senha = "123";
+
+    const url = id ? `${API_FUNC}/${id}` : PUBLIC_FUNC;
+    const method = id ? "PUT" : "POST";
+
+    saveFuncionarioBtn.textContent = "Salvando...";
+    saveFuncionarioBtn.disabled = true;
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const raw = await res.text();
+      let data;
+      try { data = raw ? JSON.parse(raw) : null; }
+      catch { data = { rawText: raw }; }
+
+      if (!res.ok) {
+        const serverMsg = data?.erro || data?.error || data?.mensagem || data?.rawText;
+        showToast(serverMsg || `Erro ao salvar funcionário (status ${res.status})`, "error");
+        return;
+      }
+
+      // Sucesso
+      funcionarioModal.classList.add("hidden");
+      funcionarioForm.reset();
+      carregarFuncionarios();
+      showToast(id ? "Funcionário atualizado." : "Funcionário registrado.", "success");
+
+    } catch (err) {
+      console.error(err);
+      showToast("Erro de conexão ao salvar funcionário", "error");
+    } finally {
+      saveFuncionarioBtn.textContent = "Salvar";
+      saveFuncionarioBtn.disabled = false;
+    }
+  });
+
+})();
+
+
+
+
 // SERVIÇOS  
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -577,6 +777,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const servicoPreco = document.getElementById("servicoPreco");
   const servicoDuracao = document.getElementById("servicoDuracao");
   const searchServico = document.getElementById("searchServico");
+  const admin = JSON.parse(localStorage.getItem("admin"))
+  const administradorId = admin?.id;
+
 
   const servicoErro = document.getElementById("servicoErro");
 
@@ -590,7 +793,7 @@ document.addEventListener("DOMContentLoaded", () => {
     carregarServicos();
   });
 
-  // --- Carregar serviços da API
+  //  Carregar serviços da API
   async function carregarServicos() {
     servicosTableBody.innerHTML = `
       <tr><td colspan="8" class="text-center py-4 text-gray-600">Carregando...</td></tr>
@@ -617,19 +820,20 @@ document.addEventListener("DOMContentLoaded", () => {
         const tr = document.createElement("tr");
         tr.className = "hover:bg-gray-50 transition";
         tr.innerHTML = `
-          <td class="px-4 py-2">${servico.nome}</td>
-          <td class="px-4 py-2">${servico.descricao || "-"}</td>
-          <td class="px-4 py-2">${servico.preco}</td>
-          <td class="px-4 py-2">${servico.duracao} min</td>
-          <td class="px-4 py-2 text-center acoes-col">
-            <div class="inline-flex gap-2">
-              <button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
-                onclick="abrirModalServico(${servico.id}, true)">Atualizar</button>
-              <button class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
-                onclick="abrirConfirmarExclusaoServico(${servico.id})">Eliminar</button>
+          <td class="px-4 py-3">${servico.nome}</td>
+          <td class="px-4 py-3">${servico.descricao || "-"}</td>
+          <td class="px-4 py-3">${servico.preco}</td>
+          <td class="px-4 py-3">${servico.duracao} min</td>
+          <td class="px-4 py-3 text-center acoes-col">
+            <div class="inline-flex gap-3">
+              <button class="text-blue-600 hover:text-blue-700"
+                onclick="abrirModalServico(${servico.id}, true)"> <i class="fa fa-edit "> </i></button>
+              <button class="text-red-600 hover:text-red-700"
+                onclick="abrirConfirmarExclusaoServico(${servico.id})"><i class="fa fa-trash"></i></button>
             </div>
           </td>
         `;
+
         servicosTableBody.appendChild(tr);
       });
 
@@ -642,7 +846,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // --- Abrir modal
+  // Abrir modal
   window.abrirModalServico = async function (id = null, isEdit = false) {
     servicoForm.reset();
     servicoErro.classList.add("hidden");
@@ -675,7 +879,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (addServicoBtn) addServicoBtn.addEventListener("click", () => abrirModalServico(null, false));
   if (cancelServicoModal) cancelServicoModal.addEventListener("click", () => servicoModal.classList.add("hidden"));
 
-  // --- Salvar serviço
+  // Salvar serviço
   servicoForm.addEventListener("submit", async e => {
     e.preventDefault();
     const id = servicoId.value;
@@ -692,7 +896,8 @@ document.addEventListener("DOMContentLoaded", () => {
       nome: servicoNome.value.trim(),
       descricao: servicoDescricao.value.trim(),
       preco,
-      duracao
+      duracao,
+      administradorId
     };
 
     try {
@@ -728,8 +933,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   });
 
-  // --- Modal de confirmação para deletar serviço ---
-  // usamos os ids do HTML: confirmServicoModal, cancelDeleteServico, confirmDeleteServico
+  // Modal de confirmação para deletar serviço 
+  
   const confirmServicoModal = document.getElementById("confirmServicoModal");
   const cancelDeleteServicoEl = document.getElementById("cancelDeleteServico");
   const confirmDeleteServicoEl = document.getElementById("confirmDeleteServico");
@@ -817,327 +1022,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-
-
 });
 
-/* pagamentos.js - módulo organizado */
+
+
+
+
+// SEÇÃO DE AGENDAMENTOS
 (function () {
-  // Elementos
-  const pagamentosLink = document.getElementById("menuPagamentos");
-  const pagamentosContainer = document.getElementById("pagamentosContainer");
-  const pagamentosTableBody = document.getElementById("pagamentosTableBody");
-
-  const addPagamentoBtn = document.getElementById("addPagamentoBtn");
-  const pagamentoModal = document.getElementById("pagamentoModal");
-  const pagamentoModalTitle = document.getElementById("pagamentoModalTitle");
-  const cancelPagamentoModal = document.getElementById("cancelPagamentoModal");
-  const pagamentoForm = document.getElementById("pagamentoForm");
-  const savePagamentoBtn = document.getElementById("savePagamentoBtn");
-
-  const pagamentoId = document.getElementById("pagamentoId");
-  const clienteNome = document.getElementById("clienteNome");
-  const servicoNome = document.getElementById("servicoNome");
-  const valorPagamento = document.getElementById("valorPagamento");
-  const dataPagamento = document.getElementById("dataPagamento");
-  const formaPagamento = document.getElementById("formaPagamento");
-  const statusPagamento = document.getElementById("statusPagamento");
-
-  const searchPagamento = document.getElementById("searchPagamento");
-  const confirmPagamentoModal = document.getElementById("confirmPagamentoModal");
-  const cancelDeletePagamentoEl = document.getElementById("cancelDeletePagamento");
-  const confirmDeletePagamentoEl = document.getElementById("confirmDeletePagamento");
-
-  let idToDelete = null;
-  const token = localStorage.getItem("token");
-  if (!token) {
-    // não faz nada se não houver token
-    console.warn("Token não encontrado — pagamentos não serão carregados.");
-    return;
-  }
-
-  // Abrir a página de pagamentos no menu
-  if (pagamentosLink) {
-    pagamentosLink.addEventListener("click", (e) => {
-      e?.preventDefault();
-      document.querySelectorAll("#dashboard > div").forEach(div => div.classList.add("hidden"));
-      pagamentosContainer.classList.remove("hidden");
-      carregarPagamentos();
-    });
-  }
-
-  /* ---------- Helpers ---------- */
-
-  function abrirModal() {
-    pagamentoForm.reset();
-    pagamentoModal.classList.remove("hidden");
-    // foco no campo cliente
-    setTimeout(() => clienteNome?.focus(), 150);
-  }
-
-  function fecharModal() {
-    pagamentoModal.classList.add("hidden");
-  }
-
-  function abrirConfirmModal() {
-    confirmPagamentoModal.classList.remove("hidden");
-  }
-
-  function fecharConfirmModal() {
-    confirmPagamentoModal.classList.add("hidden");
-    idToDelete = null;
-  }
-
-  // limpa linha de "no-results" se existir
-  function removerNoResults(tbody) {
-    tbody.querySelectorAll(".no-results").forEach(el => el.remove());
-  }
-
-  /* ---------- Carregar Pagamentos ---------- */
-
-  async function carregarPagamentos() {
-    pagamentosTableBody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-gray-600">Carregando...</td></tr>`;
-
-    try {
-      const res = await fetch("http://localhost:3000/api/private/pagamento", {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-
-      if (!res.ok) {
-        // tenta ler mensagem do servidor (se existir)
-        let msg = `Erro ${res.status}`;
-        try { const d = await res.json(); if (d?.erro) msg = d.erro; } catch {}
-        throw new Error(msg);
-      }
-
-      const pagamentos = await res.json();
-      pagamentosTableBody.innerHTML = "";
-
-      // se vazio, mostrar mensagem consistente
-      if (!Array.isArray(pagamentos) || pagamentos.length === 0) {
-        pagamentosTableBody.innerHTML = `
-          <tr class="no-results">
-            <td colspan="7" class="text-center py-4 text-gray-500">Nenhum pagamento encontrado.</td>
-          </tr>`;
-        return;
-      }
-
-      pagamentos.forEach(p => {
-        const dataText = p.data_pagamento ? new Date(p.data_pagamento).toLocaleDateString() : "—";
-        const clienteTxt = p.clienteNome || p.clienteId || "—";
-        const servicoTxt = p.servicoNome || "—";
-
-        const tr = document.createElement("tr");
-        tr.className = "hover:bg-gray-50 transition";
-
-        tr.innerHTML = `
-          <td class="px-4 py-2 whitespace-nowrap text-center">${escapeHtml(clienteTxt)}</td>
-          <td class="px-4 py-2 whitespace-nowrap text-center">${escapeHtml(servicoTxt)}</td>
-          <td class="px-4 py-2 whitespace-nowrap text-center">${p.valor ?? "—"}</td>
-          <td class="px-4 py-2 whitespace-nowrap text-center">${dataText}</td>
-          <td class="px-4 py-2 whitespace-nowrap text-center">${p.forma_pagamento || "—"}</td>
-          <td class="px-4 py-2 whitespace-nowrap text-center">${p.status || "—"}</td>
-          <td class="px-4 py-2 text-center">
-            <div class="inline-flex gap-2 justify-center items-center">
-              <button type="button" class="px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700"
-                onclick="abrirModalPagamento(${p.id}, true)">Editar</button>
-              <button type="button" class="px-3 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700"
-                onclick="abrirConfirmarExclusaoPagamento(${p.id})">Eliminar</button>
-            </div>
-          </td>
-        `;
-        pagamentosTableBody.appendChild(tr);
-      });
-
-    } catch (err) {
-      console.error("carregarPagamentos:", err);
-      pagamentosTableBody.innerHTML = `
-        <tr class="no-results">
-          <td colspan="7" class="text-center py-4 text-red-600">Erro ao carregar pagamentos.</td>
-        </tr>`;
-    }
-  }
-
-  /* ---------- Abrir / Preencher Modal (novo ou editar) ---------- */
-
-  window.abrirModalPagamento = async function (id = null, isEdit = false) {
-    pagamentoForm.reset();
-    pagamentoModalTitle.textContent = isEdit ? "Editar Pagamento" : "Adicionar Pagamento";
-    abrirModal();
-
-    if (isEdit && id != null) {
-      try {
-        const res = await fetch(`http://localhost:3000/api/private/pagamento/${id}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (!res.ok) throw new Error("Não foi possível obter o pagamento");
-        const p = await res.json();
-        pagamentoId.value = p.id ?? "";
-        clienteNome.value = p.clienteNome || "";
-        servicoNome.value = p.servicoNome || "";
-        valorPagamento.value = p.valor ?? "";
-        dataPagamento.value = p.data_pagamento ? p.data_pagamento.split("T")[0] : "";
-        formaPagamento.value = p.forma_pagamento || "dinheiro";
-        statusPagamento.value = p.status || "Pendente";
-      } catch (err) {
-        console.error("abrirModalPagamento:", err);
-        // Mantém modal aberto, mas sem dados
-      }
-    } else {
-      pagamentoId.value = "";
-    }
-  };
-
-  /* ---------- Fechar modal (cancel) ---------- */
-  cancelPagamentoModal.addEventListener("click", fecharModal);
-  // fechar também com ESC
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      fecharModal();
-      fecharConfirmModal();
-    }
-  });
-
-  addPagamentoBtn.addEventListener("click", () => abrirModalPagamento(null, false));
-
-  /* ---------- Salvar Pagamento (POST ou PUT) ---------- */
-  pagamentoForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    // simples validação
-    if (!clienteNome.value.trim() || !servicoNome.value.trim() || !valorPagamento.value) {
-      alert("Preencha Cliente, Serviço e Valor.");
-      return;
-    }
-
-    savePagamentoBtn.disabled = true;
-    savePagamentoBtn.textContent = "Salvando...";
-
-    const id = pagamentoId.value;
-    const payload = {
-      clienteNome: clienteNome.value.trim(),
-      servicoNome: servicoNome.value.trim(),
-      valor: parseFloat(valorPagamento.value) || 0,
-      data_pagamento: dataPagamento.value || null,
-      forma_pagamento: formaPagamento.value,
-      status: statusPagamento.value.trim() || "Pendente"
-    };
-
-    try {
-      const url = id ? `http://localhost:3000/api/private/pagamento/${id}` : "http://localhost:3000/api/private/pagamento";
-      const method = id ? "PUT" : "POST";
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify(payload)
-      });
-
-      if (!res.ok) {
-        // tenta ler erro do servidor
-        const data = await res.json().catch(() => ({}));
-        const msg = data?.erro || data?.message || `Erro ${res.status}`;
-        throw new Error(msg);
-      }
-
-      fecharModal();
-      carregarPagamentos();
-    } catch (err) {
-      console.error("salvarPagamento:", err);
-      alert("Erro ao salvar pagamento: " + (err.message || ""));
-    } finally {
-      savePagamentoBtn.disabled = false;
-      savePagamentoBtn.textContent = "Salvar";
-    }
-  });
-
-  /* ---------- Exclusão com modal de confirmação ---------- */
-
-  window.abrirConfirmarExclusaoPagamento = function (id) {
-    idToDelete = id;
-    abrirConfirmModal();
-  };
-
-  cancelDeletePagamentoEl.addEventListener("click", fecharConfirmModal);
-
-  confirmDeletePagamentoEl.addEventListener("click", async () => {
-    if (!idToDelete) return;
-    try {
-      const res = await fetch(`http://localhost:3000/api/private/pagamento/${idToDelete}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (!res.ok) throw new Error("Erro ao deletar");
-      fecharConfirmModal();
-      carregarPagamentos();
-    } catch (err) {
-      console.error("deletarPagamento:", err);
-      alert("Erro ao deletar pagamento.");
-    }
-  });
-
-  /* ---------- Filtro de pesquisa (cliente, serviço, forma) ---------- */
-  
-  if (searchPagamento) {
-    searchPagamento.addEventListener("input", (e) => {
-      const q = e.target.value.toLowerCase().trim();
-      const linhas = pagamentosTableBody.querySelectorAll("tr");
-
-      let encontrou = false;
-
-      // Remove mensagem antiga de "nenhum encontrado"
-      const mensagem = pagamentosTableBody.querySelector(".nenhum-encontrado");
-      if (mensagem) mensagem.remove();
-
-      linhas.forEach(tr => {
-        const nomeTd = tr.querySelector("td"); // primeira coluna
-        if (!nomeTd) return;
-
-        const nome = nomeTd.innerText.toLowerCase().trim();
-
-        if (q === "" || nome.startsWith(q)) {
-          tr.style.display = "";
-          encontrou = true;
-        } else {
-          tr.style.display = "none";
-        }
-      });
-
-      // Se não encontrou nenhum nome, mostra mensagem sem destruir a tabela
-      if (!encontrou && q !== "") {
-        const row = document.createElement("tr");
-        row.classList.add("nenhum-encontrado");
-
-        row.innerHTML = `
-          <td colspan="8" class="text-center py-4 text-gray-500">
-            Nenhum pagamento encontrado.
-          </td>
-        `;
-
-        pagamentosTableBody.appendChild(row);
-      }
-    });
-  }
-
-
-  /* ---------- Pequeno utilitário para evitar XSS (escape de texto simples) ---------- */
-  function escapeHtml(text) {
-    if (text == null) return "";
-    return String(text)
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;")
-      .replaceAll("'", "&#039;");
-  }
-
-  // inicial (se quiser carregar automaticamente quando o script for executado):
-  // carregarPagamentos();
-
-})();
-
-// === SEÇÃO DE AGENDAMENTOS (CORRIGIDO) ===
-(function () {
-  // --- SELECTORES (IDs conforme o HTML que enviaste) ---
   const agendamentosLink =
     document.getElementById("menuAgendamentos") ||
     Array.from(document.querySelectorAll("nav a")).find(a =>
@@ -1147,84 +1039,180 @@ document.addEventListener("DOMContentLoaded", () => {
   const agendamentosContainer = document.getElementById("agendamentosContainer");
   const agendamentosTableBody = document.getElementById("agendamentosTableBody");
 
-  const addAgendamentoBtn = document.getElementById("addAgendamentoBtn");
   const agendamentoModal = document.getElementById("agendamentoModal");
   const agendamentoModalTitle = document.getElementById("agendamentoModalTitle");
   const cancelAgendamentoModal = document.getElementById("cancelAgendamentoModal");
   const agendamentoForm = document.getElementById("agendamentoForm");
 
   const agendamentoId = document.getElementById("agendamentoId");
-  // IDs corrigidos para bater com teu HTML
   const clienteAgendamento = document.getElementById("clienteAgendamento");
   const servicoAgendamento = document.getElementById("servicoAgendamento");
   const dataPagamentos = document.getElementById("dataPagamentos");
   const horaAgendamento = document.getElementById("horaAgendamento");
   const statusAgendamento = document.getElementById("statusAgendamento");
   const observacoesAgendamento = document.getElementById("observacoesAgendamento");
+  const sobrenomeAgendamento = document.getElementById("sobrenomeAgendamento");
+  const emailAgendamento = document.getElementById("emailAgendamento");
+  const funcionarioAgendamento = document.getElementById("funcionarioAgendamento");
 
-  // filtro / busca (existem no teu HTML)
   const searchAgendamento = document.getElementById("searchAgendamento");
   const filterStatusAgendamento = document.getElementById("filterStatusAgendamento");
 
-  // detectar se cliente/servico são <select>
+  const confirmAgendamentoModal = document.getElementById("confirmAgendamentoModal");
+  const cancelDeleteAgendamento = document.getElementById("cancelDeleteAgendamento");
+  const confirmDeleteAgendamento = document.getElementById("confirmDeleteAgendamento");
+  let agendamentoIdParaDeletar = null;
+
   const isClienteSelect = clienteAgendamento && clienteAgendamento.tagName === "SELECT";
   const isServicoSelect = servicoAgendamento && servicoAgendamento.tagName === "SELECT";
 
-  // --- valida presença dos elementos essenciais ---
-  if (!agendamentosContainer || !agendamentosTableBody || !agendamentoForm) {
-    console.warn("Agendamentos: elementos HTML obrigatórios não encontrados. Verifica IDs no HTML.");
-    return;
-  }
-
   const token = localStorage.getItem("token");
-  if (!token) {
-    console.warn("Agendamentos: token não encontrado. O módulo irá inativar-se.");
+
+ 
+
+    let toast = document.getElementById("toast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "toast";
+    toast.className = "fixed bottom-6 right-6 z-50 pointer-events-none";
+    document.body.appendChild(toast);
+  }
+
+// Função moderna de Toast
+function showToast(message, type = "info") {
+  const toastContainer = document.getElementById("toast");
+  if (!toastContainer) return;
+
+  // Criar elemento do toast
+  const el = document.createElement("div");
+  el.className = `
+    flex items-center gap-3 mb-3 px-4 py-3 rounded-lg shadow-lg animate-fade-in
+    text-white text-sm pointer-events-auto transition-all
+  `;
+
+  // Cor conforme tipo
+  let bg = "bg-blue-600";
+  if (type === "success") bg = "bg-green-600";
+  if (type === "error") bg = "bg-red-600";
+  if (type === "warning") bg = "bg-yellow-500";
+
+  el.classList.add(bg);
+
+  el.innerHTML = `
+    <i class="fa fa-info-circle"></i>
+    <span>${message}</span>
+  `;
+
+  toastContainer.appendChild(el);
+
+  
+  setTimeout(() => {
+    el.classList.add("opacity-0", "translate-x-5");
+    setTimeout(() => el.remove(), 500);
+  }, 4000);
+}
+
+  
+
+  if (!agendamentosContainer || !agendamentosTableBody || !agendamentoForm || !token) {
+    console.warn("Agendamentos: elementos obrigatórios não encontrados ou token ausente.");
     return;
   }
 
-  // --- helpers ---
   function disableForm(flag = true) {
     Array.from(agendamentoForm.elements).forEach(el => el.disabled = flag);
   }
+
   function setSavingState(button, saving = true) {
     if (!button) return;
     button.disabled = saving;
     button.textContent = saving ? "Aguarde..." : "Salvar";
   }
 
-  // --- abrir aba ---
-  if (agendamentosLink) {
-    agendamentosLink.addEventListener("click", (e) => {
-      e?.preventDefault();
-      document.querySelectorAll("#dashboard > div").forEach(div => div.classList.add("hidden"));
-      agendamentosContainer.classList.remove("hidden");
-      carregarAgendamentos();
-      if (isClienteSelect || isServicoSelect) popularClientesEservicos().catch(() => { });
-    });
+  async function popularClientesEservicos(isEdit = false) {
+    try {
+      if (isClienteSelect) {
+        const resC = await fetch("http://localhost:3000/api/private/cliente", {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (resC.ok) {
+          const clientes = await resC.json();
+          clienteAgendamento.innerHTML = `<option value="">-- selecione cliente --</option>` +
+            clientes.map(c => `<option value="${c.id}">${c.nome} ${c.sobrenome}</option>`).join("");
+        }
+      }
+      if (isServicoSelect) {
+        let resS = await fetch("http://localhost:3000/api/private/servico", {
+          headers: { Authorization: `Bearer ${token}` }
+        }).catch(() => fetch("http://localhost:3000/api/private/servicos", {
+          headers: { Authorization: `Bearer ${token}` }
+        }).catch(() => null));
+
+        if (resS && resS.ok) {
+          const servicos = await resS.json();
+          servicoAgendamento.innerHTML = `<option value="">-- selecione serviço --</option>` +
+            servicos.map(s => `<option value="${s.id}">${s.nome} — ${s.preco ?? ''}</option>`).join("");
+        }
+      }
+
+      if (funcionarioAgendamento && !isEdit) funcionarioAgendamento.value = "";
+
+    } catch (err) {
+      console.warn("popularClientesEservicos:", err);
+    }
   }
 
-  // --- carregar agendamentos ---
   async function carregarAgendamentos() {
     try {
-      agendamentosTableBody.innerHTML = `<tr><td class="px-4 py-2" colspan="7">Carregando...</td></tr>`;
+      agendamentosTableBody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-gray-600">Carregando...</td></tr>`;
       const res = await fetch("http://localhost:3000/api/private/agendamento", {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${token}` }
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.erro || `Erro ${res.status} ao obter agendamentos`);
       }
       const dados = await res.json();
+      (dados || []).sort((a, b) => {
+        //Nome do cliente (A–Z)
+        const nomeA = (
+          a.cliente?.nome ||
+          a.clienteNome ||
+          ""
+        ).toLowerCase();
+      
+        const nomeB = (
+          b.cliente?.nome ||
+          b.clienteNome ||
+          ""
+        ).toLowerCase();
+      
+        if (nomeA < nomeB) return -1;
+        if (nomeA > nomeB) return 1;
+      
+        // Data + Hora
+        const dataHoraA = new Date(a.data_hora || `${a.data}T${a.hora || "00:00"}`);
+        const dataHoraB = new Date(b.data_hora || `${b.data}T${b.hora || "00:00"}`);
+      
+        return dataHoraA - dataHoraB;
+      });
+
       agendamentosTableBody.innerHTML = "";
 
       (dados || []).forEach(item => {
         const clienteTxt = item.cliente?.nome || item.clienteNome || "—";
         const servicoTxt = item.servico?.nome || item.servicoNome || "—";
-
-        // normalizar data/hora
         let dataIso = item.data_hora || item.data || null;
         let horaTxt = item.hora || "—";
         let dataTxt = "—";
+        const clienteEmail = item.cliente?.email || item.clienteEmail || "—";
+        const funcionarioNome = item.funcionario?.nome
+          ? `${item.funcionario.nome} ${item.funcionario.sobrenome || ""}`.trim()
+          : item.funcionarioNome || "—";
+        const clienteNomeCompleto = item.cliente?.nome
+          ? `${item.cliente.nome} ${item.cliente.sobrenome || ""}`.trim()
+          : clienteTxt;
+
         if (dataIso) {
           const d = new Date(dataIso);
           if (!isNaN(d)) {
@@ -1236,103 +1224,99 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
 
-        const statusTxt = item.status ? (String(item.status).charAt(0).toUpperCase() + String(item.status).slice(1)) : "—";
+        const emptyRow = document.createElement("tr");
+        emptyRow.id = "agendamentoEmptyRow";
+        emptyRow.className = "hidden";
+        emptyRow.innerHTML = `
+        <td colspan="9" class="text-center py-4 text-gray-500">
+            Nenhum agendamento encontrado. </td>`;
+        agendamentosTableBody.appendChild(emptyRow);  
+
+        const statusTxt = item.status ? String(item.status).charAt(0).toUpperCase() + String(item.status).slice(1) : "—";
+
+        // Cores do status
+        let statusColor = "text-gray-700";
+        switch ((item.status || "").toLowerCase()) {
+          case "pendente": statusColor = "text-yellow-600 font-bold"; break;
+          case "concluido": statusColor = "text-green-600 font-bold"; break;
+          case "cancelado": statusColor = "text-red-600 font-bold"; break;
+        }
+
         const obsTxt = item.observacao || item.observacoes || item.observacoesAgendamento || "—";
 
         const tr = document.createElement("tr");
         tr.className = "border-b hover:bg-gray-100";
         tr.innerHTML = `
-          <td class="px-4 py-2">${clienteTxt}</td>
+          <td class="px-4 py-2">${clienteNomeCompleto}</td>
+          <td class="px-4 py-2">${clienteEmail}</td>
+          <td class="px-4 py-2">${funcionarioNome}</td>
           <td class="px-4 py-2">${servicoTxt}</td>
           <td class="px-4 py-2">${dataTxt}</td>
           <td class="px-4 py-2">${horaTxt}</td>
-          <td class="px-4 py-2">${statusTxt}</td>
+          <td class="px-4 py-2 ${statusColor}">${statusTxt}</td>
           <td class="px-4 py-2">${obsTxt}</td>
-          <td class="px-4 py-2 text-center space-x-2">
-            <button class="bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600" onclick="abrirModalAgendamento(${item.id}, true)">Editar</button>
-            <button class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600" onclick="deletarAgendamento(${item.id})">Deletar</button>
+          <td class="px-4 py-2 text-center">
+            <div class="inline-flex gap-3">
+              <button class="text-blue-600 hover:text-blue-700" onclick="abrirModalAgendamento(${item.id}, true)">
+                <i class="fa fa-edit"></i>
+              </button>
+              <button class="text-red-600 hover:text-red-700" onclick="deletarAgendamento(${item.id})">
+                <i class="fa fa-trash"></i>
+              </button>
+            </div>
           </td>
         `;
         agendamentosTableBody.appendChild(tr);
       });
 
+      
+
       if ((dados || []).length === 0) {
-        agendamentosTableBody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-gray-500">Nenhum agendamento encontrado.</td></tr>`;
+        agendamentosTableBody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-gray-500">Nenhum agendamento encontrado.</td></tr>`;
       }
     } catch (err) {
       console.error("carregarAgendamentos:", err);
-      agendamentosTableBody.innerHTML = `<tr><td class="px-4 py-2" colspan="7">Erro ao carregar agendamentos.</td></tr>`;
+      agendamentosTableBody.innerHTML = `<tr><td colspan="9" class="px-4 py-2">Erro ao carregar agendamentos.</td></tr>`;
       if (typeof showToast === "function") showToast("Erro ao carregar agendamentos", "error");
     }
   }
 
-  // --- popular selects (quando forem <select>) ---
-  async function popularClientesEservicos() {
-    try {
-      if (isClienteSelect) {
-        const resC = await fetch("http://localhost:3000/api/private/cliente", { headers: { Authorization: `Bearer ${token}` } });
-        if (resC.ok) {
-          const clientes = await resC.json();
-          clienteAgendamento.innerHTML = `<option value="">-- selecione cliente --</option>` + clientes.map(c => `<option value="${c.id}">${c.nome} ${c.sobrenome}</option>`).join("");
-        }
-      }
-      if (isServicoSelect) {
-        // tenta duas variações de rota
-        let resS = await fetch("http://localhost:3000/api/private/servico", { headers: { Authorization: `Bearer ${token}` } })
-          .catch(() => fetch("http://localhost:3000/api/private/servicos", { headers: { Authorization: `Bearer ${token}` } }).catch(() => null));
-        if (resS && resS.ok) {
-          const servicos = await resS.json();
-          servicoAgendamento.innerHTML = `<option value="">-- selecione serviço --</option>` + servicos.map(s => `<option value="${s.id}">${s.nome} — ${s.preco ?? ''}</option>`).join("");
-        }
-      }
-    } catch (err) {
-      console.warn("popularClientesEservicos:", err);
-    }
-  }
-
-  // --- abrir modal (novo ou editar) ---
-  addAgendamentoBtn.addEventListener("click", () => abrirModalAgendamento(null, false));
-
   async function abrirModalAgendamento(id = null, isEdit = false) {
     if (!agendamentoModal) return;
     agendamentoModal.classList.remove("hidden");
-    if (isClienteSelect || isServicoSelect) await popularClientesEservicos();
+    await popularClientesEservicos(isEdit);
 
     if (isEdit && id != null) {
       agendamentoModalTitle.textContent = "Editar Agendamento";
       try {
         const res = await fetch(`http://localhost:3000/api/private/agendamento/${id}`, {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: { Authorization: `Bearer ${token}` }
         });
         if (!res.ok) throw new Error("Não foi possível obter agendamento");
         const a = await res.json();
 
         agendamentoId.value = a.id ?? "";
-
         if (isClienteSelect) clienteAgendamento.value = a.clienteId ?? a.cliente?.id ?? "";
         else clienteAgendamento.value = a.cliente?.nome || a.clienteNome || "";
 
         if (isServicoSelect) servicoAgendamento.value = a.servicoId ?? a.servico?.id ?? "";
         else servicoAgendamento.value = a.servico?.nome || a.servicoNome || "";
 
-        // data_hora preferencialmente
-        if (a.data_hora) {
-          const dt = new Date(a.data_hora);
-          if (!isNaN(dt)) {
-            dataPagamentos.value = dt.toISOString().split("T")[0];
-            horaAgendamento.value = dt.toTimeString().slice(0, 5);
-          } else {
-            dataPagamentos.value = a.data || "";
-            horaAgendamento.value = a.hora || "";
-          }
-        } else {
-          dataPagamentos.value = a.data || "";
-          horaAgendamento.value = a.hora || "";
+        if (funcionarioAgendamento) {
+          funcionarioAgendamento.value = a.funcionario?.nome
+            ? `${a.funcionario.nome} ${a.funcionario.sobrenome || ""}`.trim()
+            : a.funcionarioNome || "";
         }
 
-        // status e observacoes
+        dataPagamentos.value = a.data_hora ? new Date(a.data_hora).toISOString().split("T")[0] : a.data || "";
+        horaAgendamento.value = a.data_hora ? new Date(a.data_hora).toTimeString().slice(0, 5) : a.hora || "";
+
         if (statusAgendamento) statusAgendamento.value = a.status ? String(a.status).charAt(0).toUpperCase() + String(a.status).slice(1) : "";
         if (observacoesAgendamento) observacoesAgendamento.value = a.observacao || a.observacoes || "";
+
+        if (sobrenomeAgendamento) sobrenomeAgendamento.value = a.cliente?.sobrenome || "";
+        if (emailAgendamento) emailAgendamento.value = a.cliente?.email || "";
+
       } catch (err) {
         console.error("abrirModalAgendamento:", err);
         if (typeof showToast === "function") showToast("Erro ao carregar dados do agendamento", "error");
@@ -1342,110 +1326,73 @@ document.addEventListener("DOMContentLoaded", () => {
       agendamentoModalTitle.textContent = "Adicionar Agendamento";
       agendamentoForm.reset();
       agendamentoId.value = "";
-      // garantir valores default
       if (statusAgendamento) statusAgendamento.value = "Pendente";
+      if (funcionarioAgendamento) funcionarioAgendamento.value = "";
     }
   }
   window.abrirModalAgendamento = abrirModalAgendamento;
 
-  // cancelar modal
-  if (cancelAgendamentoModal) cancelAgendamentoModal.addEventListener("click", () => agendamentoModal.classList.add("hidden"));
-
-  // --- submissão (criar / atualizar) ---
-  agendamentoForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const clienteValue = (isClienteSelect ? clienteAgendamento.value : clienteAgendamento.value && clienteAgendamento.value.trim()) || "";
-    const servicoValue = (isServicoSelect ? servicoAgendamento.value : servicoAgendamento.value && servicoAgendamento.value.trim()) || "";
-    const dataVal = dataPagamentos.value;
-    const horaVal = horaAgendamento.value;
-    const statusVal = statusAgendamento ? statusAgendamento.value : "";
-    const obsVal = observacoesAgendamento ? observacoesAgendamento.value.trim() : "";
-
-    if (!clienteValue) return (typeof showToast === "function") ? showToast("Informe o cliente.", "error") : alert("Informe o cliente.");
-    if (!servicoValue) return (typeof showToast === "function") ? showToast("Informe o serviço.", "error") : alert("Informe o serviço.");
-    if (!dataVal) return (typeof showToast === "function") ? showToast("Informe a data.", "error") : alert("Informe a data.");
-    if (!horaVal) return (typeof showToast === "function") ? showToast("Informe a hora.", "error") : alert("Informe a hora.");
-
-    const payload = {};
-    if (isClienteSelect) payload.clienteId = parseInt(clienteValue);
-    else payload.clienteNome = clienteValue.trim();
-
-    if (isServicoSelect) payload.servicoId = parseInt(servicoValue);
-    else payload.servicoNome = servicoValue.trim();
-
-    const combined = new Date(`${dataVal}T${horaVal}`);
-    if (!isNaN(combined)) payload.data_hora = combined.toISOString();
-    else { payload.data = dataVal; payload.hora = horaVal; }
-
-    if (statusVal) payload.status = String(statusVal).toLowerCase();
-    if (obsVal) payload.observacao = obsVal;
-
-    const saveBtn = agendamentoForm.querySelector('button[type="submit"]');
-    try {
-      disableForm(true);
-      setSavingState(saveBtn, true);
-
-      const id = agendamentoId.value;
-      const url = id ? `http://localhost:3000/api/private/agendamento/${id}` : "http://localhost:3000/api/private/agendamento/cadastrar";
-      const method = id ? "PUT" : "POST";
-
-      const res = await fetch(url, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const resJson = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(resJson.erro || resJson.message || `Erro ${res.status}`);
-
-      if (typeof showToast === "function") showToast(id ? "Agendamento atualizado com sucesso" : "Agendamento criado com sucesso", "success");
-      agendamentoModal.classList.add("hidden");
-      carregarAgendamentos();
-    } catch (err) {
-      console.error("salvarAgendamento:", err);
-      if (typeof showToast === "function") showToast("Erro ao salvar agendamento", "error");
-    } finally {
-      disableForm(false);
-      setSavingState(saveBtn, false);
-    }
-  });
-
-  // --- deletar ---
-  async function deletarAgendamento(id) {
-    if (!confirm("Deseja realmente deletar este agendamento?")) return;
-    try {
-      const res = await fetch(`http://localhost:3000/api/private/agendamento/${id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) {
-        const e = await res.json().catch(() => ({}));
-        throw new Error(e.erro || `Erro ${res.status}`);
-      }
-      if (typeof showToast === "function") showToast("Agendamento deletado com sucesso", "success");
-      carregarAgendamentos();
-    } catch (err) {
-      console.error("deletarAgendamento:", err);
-      if (typeof showToast === "function") showToast("Erro ao deletar agendamento", "error");
-    }
+  if (cancelAgendamentoModal) {
+    cancelAgendamentoModal.addEventListener("click", () => {
+      if (agendamentoModal) agendamentoModal.classList.add("hidden");
+    });
   }
-  window.deletarAgendamento = deletarAgendamento;
 
-  // --- busca e filtro (client-side leve) ---
+  window.deletarAgendamento = function (id) {
+    if (!confirmAgendamentoModal) return;
+    agendamentoIdParaDeletar = id;
+    confirmAgendamentoModal.classList.remove("hidden");
+  };
+
+  if (cancelDeleteAgendamento) {
+    cancelDeleteAgendamento.addEventListener("click", () => {
+      agendamentoIdParaDeletar = null;
+      if (confirmAgendamentoModal) confirmAgendamentoModal.classList.add("hidden");
+    });
+  }
+
+  if (confirmDeleteAgendamento) {
+    confirmDeleteAgendamento.addEventListener("click", async () => {
+      if (!agendamentoIdParaDeletar) return;
+      if (confirmAgendamentoModal) confirmAgendamentoModal.classList.add("hidden");
+      try {
+        const res = await fetch(`http://localhost:3000/api/private/agendamento/${agendamentoIdParaDeletar}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error("Erro ao deletar agendamento");
+        carregarAgendamentos();
+      } catch (err) { console.error(err); }
+      finally { agendamentoIdParaDeletar = null; }
+    });
+  }
+
+  if (agendamentosLink) {
+    agendamentosLink.addEventListener("click", (e) => {
+      e?.preventDefault();
+      document.querySelectorAll("#dashboard > div").forEach(div => div.classList.add("hidden"));
+      agendamentosContainer.classList.remove("hidden");
+      carregarAgendamentos();
+      popularClientesEservicos(false).catch(() => { });
+    });
+  }
+
+  // BUSCA / FILTRO
   if (searchAgendamento) {
     searchAgendamento.addEventListener("input", () => {
-      // recarrega a tabela e filtra no front (pêssego: para grandes volumes faz filtro no backend)
       carregarAgendamentos().then(() => {
         const q = searchAgendamento.value.toLowerCase().trim();
-        if (!q) return; // nada a filtrar
-        Array.from(agendamentosTableBody.querySelectorAll("tr")).forEach(tr => {
-          const text = tr.innerText.toLowerCase();
-          tr.style.display = text.includes(q) ? "" : agendamentosTableBody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-gray-500">Nenhum agendamento encontrado.</td></tr>`;
+        if (!q) return;
+        const rows = Array.from(agendamentosTableBody.querySelectorAll("tr"));
+        let visibleCount = 0;
+        rows.forEach(tr => {
+          const match = tr.innerText.toLowerCase().includes(q);
+          tr.style.display = match ? "" : "none";
+          if (match) visibleCount++;
         });
+        if (visibleCount === 0) {
+          agendamentosTableBody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-gray-500">Nenhum agendamento encontrado.</td></tr>`;
+        }
       });
     });
   }
@@ -1453,12 +1400,110 @@ document.addEventListener("DOMContentLoaded", () => {
   if (filterStatusAgendamento) {
     filterStatusAgendamento.addEventListener("change", () => {
       const status = filterStatusAgendamento.value.toLowerCase();
-      Array.from(agendamentosTableBody.querySelectorAll("tr")).forEach(tr => {
-        if (!status) { tr.style.display = ""; return; }
-        const statusCell = tr.children[4] ? tr.children[4].innerText.toLowerCase() : "";
-        tr.style.display = statusCell.includes(status) ? "" : "none";
+  
+      const rows = Array.from(
+        agendamentosTableBody.querySelectorAll("tr")
+      ).filter(tr => tr.id !== "agendamentoEmptyRow");
+  
+      let visibleCount = 0;
+  
+      rows.forEach(tr => {
+        const statusCell = tr.children[6]?.innerText.toLowerCase() || "";
+  
+        if (!status || statusCell.includes(status)) {
+          tr.classList.remove("hidden");
+          visibleCount++;
+        } else {
+          tr.classList.add("hidden");
+        }
       });
+  
+      const emptyRow = document.getElementById("agendamentoEmptyRow");
+  
+      if (emptyRow) {
+        if (visibleCount === 0) {
+          emptyRow.classList.remove("hidden");
+        } else {
+          emptyRow.classList.add("hidden");
+        }
+      }
+    });
+  }
+
+  // FORMULÁRIO SUBMIT
+  if (agendamentoForm) {
+    agendamentoForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const clienteValue = (isClienteSelect ? clienteAgendamento.value : clienteAgendamento.value?.trim()) || "";
+      const servicoValue = (isServicoSelect ? servicoAgendamento.value : servicoAgendamento.value?.trim()) || "";
+      const dataVal = dataPagamentos.value;
+      const horaVal = horaAgendamento.value;
+      const statusVal = statusAgendamento?.value;
+      const obsVal = observacoesAgendamento?.value?.trim();
+      const sobrenomeVal = sobrenomeAgendamento?.value?.trim() || "";
+      const emailVal = emailAgendamento?.value?.trim() || "";
+      const funcionarioVal = funcionarioAgendamento?.value;
+
+      if (!clienteValue) return  showToast("Informe o cliente.", "error") 
+      if (!servicoValue) return  showToast("Informe o serviço.", "error") 
+      if (!dataVal) return  showToast("Informe a data.", "error")  
+      if (!horaVal) return  showToast("Informe a hora.", "error") 
+
+        //  Validação de horário permitido 
+      const MIN_HORA = "08:00";
+      const MAX_HORA = "20:00";
+
+      if (horaVal < MIN_HORA || horaVal > MAX_HORA) {
+        return showToast(`Hora inválida! Escolha um horário entre ${MIN_HORA} e ${MAX_HORA}.`, "error")
+          
+      }
+        
+      const payload = {};
+      if (isClienteSelect) payload.clienteId = parseInt(clienteValue);
+      else { payload.clienteNome = clienteValue; payload.clienteSobrenome = sobrenomeVal; payload.clienteEmail = emailVal; }
+      if (isServicoSelect) payload.servicoId = parseInt(servicoValue);
+      else payload.servicoNome = servicoValue;
+      if (funcionarioVal) payload.funcionarioNome = funcionarioVal.trim();
+
+      const combined = new Date(`${dataVal}T${horaVal}`);
+      if (!isNaN(combined)) payload.data_hora = combined.toISOString();
+      else { payload.data = dataVal; payload.hora = horaVal; }
+
+      if (statusVal) payload.status = String(statusVal).toLowerCase();
+      if (obsVal) payload.observacao = obsVal;
+
+      const saveBtn = agendamentoForm.querySelector('button[type="submit"]');
+      try {
+        disableForm(true);
+        setSavingState(saveBtn, true);
+
+        const id = agendamentoId.value;
+        const url = id ? `http://localhost:3000/api/private/agendamento/${id}` : "http://localhost:3000/api/private/agendamento/cadastrar";
+        const method = id ? "PUT" : "POST";
+
+        const res = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify(payload)
+        });
+
+        const resJson = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(resJson.erro || resJson.message || `Erro ${res.status}`);
+
+        if (typeof showToast === "function") showToast(id ? "Agendamento atualizado com sucesso" : "Agendamento criado com sucesso", "success");
+        if (agendamentoModal) agendamentoModal.classList.add("hidden");
+        carregarAgendamentos();
+
+      } catch (err) {
+        console.error("salvarAgendamento:", err);
+        if (typeof showToast === "function") showToast("Erro ao salvar agendamento", "error");
+      } finally {
+        disableForm(false);
+        setSavingState(saveBtn, false);
+      }
     });
   }
 
 })();
+
+

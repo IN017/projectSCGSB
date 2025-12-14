@@ -6,9 +6,9 @@ const {
   deletarTodosTelefones,
 } = require("../services/services_telefone");
 
-/**
- * Criar telefone
- */
+
+ // Criar telefone
+ 
 async function criar(req, res) {
   try {
     const telefone = await criarTelefone(req.body);
@@ -18,9 +18,9 @@ async function criar(req, res) {
   }
 }
 
-/**
- * Listar telefones (todos ou por dono)
- */
+
+ // Listar telefones (todos ou por dono)
+ 
 async function listar(req, res) {
   try {
     const { pertence, id_dono } = req.query;
@@ -31,9 +31,9 @@ async function listar(req, res) {
   }
 }
 
-/**
- * Atualizar telefone
- */
+
+ // Atualizar telefone
+ 
 async function atualizar(req, res) {
   try {
     const { pertence, id_dono, telefoneId } = req.params;
@@ -49,9 +49,9 @@ async function atualizar(req, res) {
   }
 }
 
-/**
- * Deletar telefone único
- */
+
+ // Deletar telefone único
+ 
 async function deletar(req, res) {
   try {
     const { pertence, id_dono, telefoneId } = req.params;
@@ -62,9 +62,9 @@ async function deletar(req, res) {
   }
 }
 
-/**
- * Deletar todos os telefones de um dono
- */
+
+ // Deletar todos os telefones de um dono
+ 
 async function deletarTodos(req, res) {
   try {
     const { pertence, id_dono } = req.params;

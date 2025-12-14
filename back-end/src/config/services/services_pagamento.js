@@ -37,9 +37,9 @@ class PagamentoService {
     return true;
   }
 
-   /**
-   * Retorna a quantidade total de Pagamentos
-   */
+   
+   // Retorna a quantidade total de Pagamentos
+   
   static async contarPagamentos() {
     try {
       const total = await Pagamento.count();

@@ -1,18 +1,18 @@
 const AgendamentoService = require("../services/services_agendamento");
 
 class AgendamentoController {
-
+  
+// CRIAR AGENDAMENTO
   static async criar(req, res) {
-    console.log("REQ BODY:", req.body); // para debugar
     try {
       const agendamento = await AgendamentoService.criarAgendamento(req.body);
-      console.log("Agendamento criado:", agendamento);
       res.status(201).json({ mensagem: "Agendamento criado com sucesso!", agendamento });
     } catch (err) {
-      console.error("Erro criar agendamento:", err.message);
       res.status(400).json({ erro: err.message });
     }
   }
+
+  // LISTAR TODOS
 
   static async listar(req, res) {
     try {
@@ -23,14 +23,40 @@ class AgendamentoController {
     }
   }
 
+
+
+  static async listarAgendamentoPorIdCliente(req, res) {
+    try { 
+  
+      if (!req.usuario) {
+        return res.status(401).json({ erro: "Usuário não autenticado" });
+      }
+  
+      const clienteId = req.usuario.id;
+  
+      const agendamentos =
+        await AgendamentoService.listarAgendamentosPorcliente(clienteId);
+  
+      res.status(200).json(agendamentos);
+    } catch (err) {
+      console.error("Erro listarAgendamentoPorIdCliente:", err);
+      res.status(400).json({ erro: err.message });
+    }
+  }
+
+// BUSCAR POR ID
+
   static async buscar(req, res) {
     try {
       const agendamento = await AgendamentoService.buscarPorId(req.params.id);
+      
       res.status(200).json(agendamento);
     } catch (err) {
       res.status(404).json({ erro: err.message });
     }
   }
+
+  // ACTUALIZAR
 
   static async atualizar(req, res) {
     try {
@@ -41,6 +67,8 @@ class AgendamentoController {
     }
   }
 
+  // APAGAR
+
   static async deletar(req, res) {
     try {
       await AgendamentoService.deletarAgendamento(req.params.id);
@@ -49,6 +77,8 @@ class AgendamentoController {
       res.status(404).json({ erro: err.message });
     }
   }
+
+  // CONTAR
 
   static async contar(req, res) {
     try {

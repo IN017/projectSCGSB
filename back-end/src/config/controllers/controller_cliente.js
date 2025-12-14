@@ -1,12 +1,10 @@
-// controllers/controller_cliente.js
-
 const ClienteService = require("../services/services_cliente");
 
 class ClienteController {
 
-  // ========================
-  // ===   CRIAR CLIENTE  ===
-  // ========================
+  
+  // CRIAR CLIENTE 
+  
   static async criar(req, res) {
     try {
       if (!req.body || Object.keys(req.body).length === 0) {
@@ -31,9 +29,9 @@ class ClienteController {
   }
 
 
-  // ========================
-  // ===      LOGIN       ===
-  // ========================
+  
+  // LOGIN   
+  
   static async login(req, res) {
     try {
       const { email, senha } = req.body;
@@ -62,9 +60,9 @@ class ClienteController {
   }
 
 
-  // ========================
-  // ===     LISTAR       ===
-  // ========================
+  
+  // LISTAR    
+  
   static async listar(req, res) {
     try {
       const clientes = await ClienteService.listarClientes();
@@ -74,23 +72,26 @@ class ClienteController {
     }
   }
 
+  
 
-  // ========================
-  // ===   BUSCAR POR ID  ===
-  // ========================
+
+  
+  // BUSCAR POR ID  
+  
   static async buscarPorId(req, res) {
     try {
       const cliente = await ClienteService.buscarClientePorId(req.params.id);
       res.status(200).json(cliente);
+      console.log(cliente)
     } catch (err) {
       res.status(404).json({ erro: err.message });
     }
   }
 
 
-  // ========================
-  // ===     ATUALIZAR    ===
-  // ========================
+  
+  // ATUALIZAR   
+  
   static async atualizar(req, res) {
     try {
       if (!req.body || Object.keys(req.body).length === 0) {
@@ -115,9 +116,9 @@ class ClienteController {
   }
 
 
-  // ========================
-  // ===      APAGAR      ===
-  // ========================
+  
+  //   APAGAR     
+  
   static async apagar(req, res) {
     try {
       const resp = await ClienteService.apagarCliente(req.params.id);
@@ -128,9 +129,9 @@ class ClienteController {
   }
 
 
-  // ========================
-  // ===      CONTAR      ===
-  // ========================
+  
+  // CONTAR    
+  
   static async contar(req, res) {
     try {
       const total = await ClienteService.contarClientes();

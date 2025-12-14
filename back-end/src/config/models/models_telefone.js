@@ -1,6 +1,8 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../database/db");
 
+// Modelo Telefone
+
 const Telefone = sequelize.define(
   "Telefone",
   {

@@ -3,7 +3,7 @@ const sequelize = require("../database/db");
 
 /**
  * Modelo de Serviço
- * Representa os serviços oferecidos no salão (ex: corte de cabelo, manicure, etc.).
+ * Vai Representa os serviços oferecidos no salão 
  */
 const Servico = sequelize.define(
   "Servico",

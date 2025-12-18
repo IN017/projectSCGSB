@@ -24,6 +24,23 @@ class AgendamentoController {
   }
 
 
+  static async verificarHorario(req, res) {
+    try {
+      const { funcionarioId, data_hora } = req.query;
+  
+      if (!funcionarioId || !data_hora) {
+        return res.status(400).json({ erro: "Parâmetros obrigatórios: funcionarioId e data_hora" });
+      }
+  
+      const ocupado = await AgendamentoService.verificarHorarioOcupado(funcionarioId, data_hora);
+      res.status(200).json({ ocupado });
+    } catch (err) {
+      console.error("Erro verificarHorario:", err);
+      res.status(500).json({ erro: err.message });
+    }
+  }
+
+
 
   static async listarAgendamentoPorIdCliente(req, res) {
     try { 

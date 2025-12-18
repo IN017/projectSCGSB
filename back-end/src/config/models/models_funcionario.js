@@ -62,11 +62,17 @@ const Funcionario = sequelize.define(
         isEmail: { msg: "Forneça um e-mail válido." },
       },
     },
-    data_criado: {
-      type: DataTypes.DATE,
+    categoriaId: {
+      type: DataTypes.INTEGER,
       allowNull: false,
-      defaultValue: DataTypes.NOW,
+      references: {
+        model: "categoria",
+        key: "id",
+      },
+      onDelete: "RESTRICT",
+      onUpdate: "CASCADE",
     },
+    
     administradorId: {
       type: DataTypes.INTEGER,
       allowNull: false,
@@ -80,9 +86,13 @@ const Funcionario = sequelize.define(
   },
   {
     tableName: "funcionario",
-    timestamps: false,
-    underscored: true,
     freezeTableName: true,
+    underscored: true,
+
+    // timestamps automáticos (Sequelize controla)
+    timestamps: true,
+    createdAt: "created_at",
+    updatedAt: "updated_at",
     indexes: [
       {
         unique: true,

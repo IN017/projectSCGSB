@@ -12,7 +12,7 @@ function autenticar(role = null) {
     try {
       const payload = verificarToken(token);
       req.usuario = payload;
-      console.log(req.usuario)
+      // console.log(req.usuario)
 
       // Verifica role se fornecido
       if (role && payload.role !== role) {

@@ -61,6 +61,25 @@ class FuncionarioController {
     }
   }
 
+
+  
+  
+  static async listarPorCategoria(req, res) {
+    try {
+      const { categoriaId } = req.params;
+  
+      const funcionarios =
+        await FuncionarioService.listarPorCategoria(categoriaId);
+  
+      return res.status(200).json(funcionarios);
+  
+    } catch (error) {
+      console.error("ERRO CONTROLLER:", error.message);
+      return res.status(500).json({
+        message: error.message 
+      });
+    }
+  }
   //  Buscar por ID
   static async buscarPorId(req, res) {
     try {
@@ -116,6 +135,7 @@ class FuncionarioController {
     try {
       const total = await FuncionarioService.contarFuncionarios();
       res.status(200).json({ count: total });
+
     } catch (error) {
       res.status(500).json({ erro: error.message });
     }

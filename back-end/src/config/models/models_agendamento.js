@@ -59,9 +59,13 @@ const Agendamento = sequelize.define(
   },
   {
     tableName: "agendamento",
-    timestamps: false,
-    underscored: true,
     freezeTableName: true,
+    underscored: true,
+
+    // timestamps automáticos (Sequelize controla)
+    timestamps: true,
+    createdAt: "created_at",
+    updatedAt: "updated_at",
   }
 );
 

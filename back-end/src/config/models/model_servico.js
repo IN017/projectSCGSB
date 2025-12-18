@@ -53,6 +53,11 @@ const Servico = sequelize.define(
       },
     },
 
+    imagem:{
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+
     preco: {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false,
@@ -75,12 +80,33 @@ const Servico = sequelize.define(
       onDelete: "CASCADE",
       onUpdate: "CASCADE",
     },
+
+    categoriaId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: "categoria",
+        key: "id",
+      },
+      onDelete: "CASCADE",
+      onUpdate: "CASCADE",
+    },
   },
   {
     tableName: "servico",
-    timestamps: false,
-    underscored: true,
     freezeTableName: true,
+    underscored: true,
+    // timestamps automáticos (Sequelize controla)
+    timestamps: true,
+    createdAt: "created_at",
+    updatedAt: "updated_at",
+    indexes: [
+      {
+        unique: true,
+        fields:["nome", "categoria_id"],
+        name:"unique_servico_por_categoria"
+      }
+    ]
   }
 );
 

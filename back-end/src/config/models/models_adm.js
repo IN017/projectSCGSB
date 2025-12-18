@@ -74,16 +74,17 @@ const Administrador = sequelize.define("Administrador", {
     }
   },
 
-  data_criado: {
-    type: DataTypes.DATE,
-    allowNull: false,
-    defaultValue: DataTypes.NOW
-  }
+  
 
 }, {
   tableName: "administrador",
-  timestamps: false,
-  underscored: true, // usa padrão nome_coluna em vez de nomeColuna
+  freezeTableName: true,
+    underscored: true,
+
+    // timestamps automáticos (Sequelize controla)
+    timestamps: true,
+    createdAt: "created_at",
+    updatedAt: "updated_at",
   indexes: [
     { unique: true, fields: ["email"] }
   ]

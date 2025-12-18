@@ -3,7 +3,7 @@ const router = express.Router();
 const FuncionarioController = require("../../controllers/controllers_funcionario");
 const autenticar = require("../../middlewares/auth");
 
-//Rota count - retorna quantidade de clientes
+//Rota count - retorna quantidade de funcionarios
 router.get("/count", FuncionarioController.contar);
 router.post("/cadastrar",  FuncionarioController.criar);
 router.get("/",  FuncionarioController.listar);

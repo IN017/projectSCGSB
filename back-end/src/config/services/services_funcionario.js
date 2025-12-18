@@ -1,5 +1,6 @@
 const Funcionario = require("../models/models_funcionario");
 const { hashSenha, compararSenha } = require("../helpers_bcrypt/encrypt");
+const Categoria = require("../models/models_categoria")
 const jwt = require("jsonwebtoken");
 
 // Carrega a chave secreta do arquivo .env
@@ -9,11 +10,14 @@ class FuncionarioService {
   // Criar Funcionário
   static async criarFuncionario(dados) {
     try {
-      const { nome, sobrenome, cargo, email, senha, salario } = dados;
+      const { nome, sobrenome, cargo, email, senha, salario, categoriaId} = dados;
 
-      if (!nome || !sobrenome || !cargo || !email || !senha || !salario) {
+      if (!nome || !sobrenome || !cargo || !email || !senha || !salario || !categoriaId) {
         throw new Error("Todos os campos obrigatórios devem ser preenchidos!");
       }
+
+      const categoria = await Categoria.findByPk(categoriaId);
+      if(!categoria) throw new Error("Categoria não encontrada.");
 
       const existente = await Funcionario.findOne({ where: { email } });
       if (existente) throw new Error("Já existe um funcionário com este e-mail.");
@@ -22,6 +26,7 @@ class FuncionarioService {
       dados.senha = await hashSenha(senha);
 
       const novoFuncionario = await Funcionario.create(dados);
+
       return {
         mensagem: "Funcionário criado com sucesso!",
         funcionario: {
@@ -31,6 +36,7 @@ class FuncionarioService {
           cargo: novoFuncionario.cargo,
           email: novoFuncionario.email,
           salario: novoFuncionario.salario,
+          CategoriaId: novoFuncionario.categoriaId,
         },
       };
     } catch (error) {
@@ -38,7 +44,7 @@ class FuncionarioService {
     }
   }
 
-  // ✅ Login com geração de JWT
+  // Login com geração de JWT
   static async login(email, senhaDigitada) {
     try {
       const funcionario = await Funcionario.findOne({ where: { email } });
@@ -78,19 +84,56 @@ class FuncionarioService {
   static async listarFuncionarios() {
     try {
       return await Funcionario.findAll({
-        attributes: ["id", "nome", "sobrenome", "cargo", "email", "salario"],
+        attributes: ["id", "nome", "sobrenome", "cargo", "email", "salario", "categoriaId"],
+        include: {
+          model: Categoria,
+          as: "categoria",
+          attributes: ["id", "nome"],
+        },
       });
     } catch (error) {
       throw new Error(`Erro ao listar funcionários: ${error.message}`);
     }
   }
 
+
+
+  
+
+  static async listarPorCategoria(categoriaId) {
+    return await Funcionario.findAll({
+      where: { categoriaId },
+      attributes: [
+        "id",
+        "nome",
+        "sobrenome",
+        "email",
+        "cargo"
+      ],
+      include: [
+        {
+          model: Categoria,
+          as: "categoria",
+          attributes: []
+        }
+      ]
+    });
+  }
+
+
+
+
+
   // Buscar por ID
   static async buscarPorId(id) {
     try {
       const funcionario = await Funcionario.findByPk(id, {
-        attributes: ["id", "nome", "sobrenome", "cargo", "email", "salario"],
+        include:{
+          model: Categoria, as:"categoria",
+        attributes: ["id", "nome"]},
       });
+
+      
       if (!funcionario) throw new Error("Funcionário não encontrado!");
       return funcionario;
     } catch (error) {
@@ -109,7 +152,11 @@ class FuncionarioService {
       }
 
       await funcionario.update(dados);
-      return { mensagem: "Funcionário atualizado com sucesso!" };
+      return { mensagem: "Funcionário atualizado com sucesso!" ,
+          funcionario: await Funcionario.findByPk(id,{
+            include:{model: Categoria, as:"categoria", attributes:["id", "nome"]}
+          })
+    };
     } catch (error) {
       throw new Error(`Erro ao atualizar funcionário: ${error.message}`);
     }

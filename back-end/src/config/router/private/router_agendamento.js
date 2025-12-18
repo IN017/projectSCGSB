@@ -5,6 +5,7 @@ const autenticar = require("../../middlewares/auth"); // middleware de autentica
 
 // Rotas
 router.get("/count", autenticar(), AgendamentoController.contar);
+router.get("/verificar", autenticar(), AgendamentoController.verificarHorario);
 router.post("/cadastrar", autenticar(), AgendamentoController.criar);
 router.get("/", autenticar(), AgendamentoController.listar);
 router.get("/cliente", autenticar(), AgendamentoController.listarAgendamentoPorIdCliente);

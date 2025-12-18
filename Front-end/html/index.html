@@ -54,7 +54,7 @@
     <div class="container mx-auto flex justify-between items-center py-5 px-6">
       <!-- Logo -->
       <a href="index.html" class="text-3xl font-extrabold text-pink-500 hover:text-blue-500 transition duration-300">
-        Salão de <span class="text-blue-700">Beleza</span>
+        Salão de <span class="text-blue-700">Beleza Isabel</span>
       </a>
 
       <!-- Menu -->
@@ -129,121 +129,27 @@
 
       <div class="relative">
         <!-- Botão Esquerda -->
-        <button id="prevService"
+
+        <button id="prevService"></button>
+     
+        <!-- <button id="prevService" 
           class="absolute left-0 top-1/2 transform -translate-y-1/2 bg-blue-600 text-white p-3 rounded-full shadow hover:bg-blue-700 transition z-10">
           <i class="fas fa-chevron-left"></i>
-        </button>
+        </button> -->
 
         <!-- Carrossel de Serviços -->
-        <div id="serviceCarousel" class="flex overflow-x-auto space-x-6 scroll-smooth px-10 py-2 no-scrollbar">
-
-          <!-- Serviço 1 -->
-          <div class="min-w-[300px] bg-white rounded-xl shadow-lg hover:shadow-2xl transition flex-shrink-0">
-            <img src="../img/corte.jpg" alt="Corte de Cabelo" class="rounded-t-xl w-full h-60 object-cover">
-            <div class="p-4">
-              <h3 class="text-xl font-semibold text-gray-800 mb-1">Corte de Cabelo</h3>
-              <p class="text-gray-600 mb-2">Transforme seu visual com cortes modernos.</p>
-              <ul class="text-left text-gray-700 text-sm space-y-1 mb-4">
-                <li class="flex justify-between"><span>Corte Francês</span><span class="font-semibold text-blue-600">1000
-                    Kz</span></li>
-                <li class="flex justify-between"><span>Escovinha</span><span class="font-semibold text-blue-600">800
-                    Kz</span></li>
-                <li class="flex justify-between"><span>Corte Sombra</span><span class="font-semibold text-blue-600">500
-                    Kz</span></li>
-              </ul>
-              <a href="../html/corte.htm"
-                class="inline-block bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Ver
-                Mais</a>
-            </div>
+        
+          <div id="serviceCarousel" class="flex overflow-x-auto space-x-6 scroll-smooth px-10 py-2 no-scrollbar">
           </div>
-
-          <!-- Serviço 2 -->
-          <div class="min-w-[300px] bg-white rounded-xl shadow-lg hover:shadow-2xl transition flex-shrink-0">
-            <img src="../img/francesinha.jpg" alt="Manicure e Pedicure" class="rounded-t-xl w-full h-60 object-cover">
-            <div class="p-4">
-              <h3 class="text-xl font-semibold text-gray-800 mb-1">Manicure & Pedicure</h3>
-              <p class="text-gray-600 mb-2">Beleza e cuidado para suas mãos e pés.</p>
-              <ul class="text-left text-gray-700 text-sm space-y-1 mb-4">
-                <li class="flex justify-between"><span>Francesinha</span><span class="font-semibold text-blue-600">800
-                    Kz</span></li>
-                <li class="flex justify-between"><span>Gel</span><span class="font-semibold text-blue-600">1500
-                    Kz</span></li>
-                <li class="flex justify-between"><span>Spa dos Pés</span><span class="font-semibold text-blue-600">1200
-                    Kz</span></li>
-              </ul>
-              <a href="../html/manicure.html"
-                class="inline-block bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Ver
-                Mais</a>
-            </div>
-          </div>
-
-          <!-- Serviço 3 -->
-          <div class="min-w-[300px] bg-white rounded-xl shadow-lg hover:shadow-2xl transition flex-shrink-0">
-            <img src="../img/maquiagem.jpg" alt="Maquiagem" class="rounded-t-xl w-full h-60 object-cover">
-            <div class="p-4">
-              <h3 class="text-xl font-semibold text-gray-800 mb-1">Maquiagem</h3>
-              <p class="text-gray-600 mb-2">Perfeita para eventos e ocasiões especiais.</p>
-              <ul class="text-left text-gray-700 text-sm space-y-1 mb-4">
-                <li class="flex justify-between"><span>Social</span><span class="font-semibold text-blue-600">2000
-                    Kz</span></li>
-                <li class="flex justify-between"><span>Casamento</span><span class="font-semibold text-blue-600">3000
-                    Kz</span></li>
-                <li class="flex justify-between"><span>Fotográfica</span><span class="font-semibold text-blue-600">2500
-                    Kz</span></li>
-              </ul>
-              <a href="../html/maquiagem.html"
-                class="inline-block bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Ver
-                Mais</a>
-            </div>
-          </div>
-
-          <!-- Serviço 4 -->
-          <div class="min-w-[300px] bg-white rounded-xl shadow-lg hover:shadow-2xl transition flex-shrink-0">
-            <img src="../img/tratamento.jpg" alt="Tratamento Capilar" class="rounded-t-xl w-full h-60 object-cover">
-            <div class="p-4">
-              <h3 class="text-xl font-semibold text-gray-800 mb-1">Tratamento Capilar</h3>
-              <p class="text-gray-600 mb-2">Revitalize seus fios com hidratações especiais.</p>
-              <ul class="text-left text-gray-700 text-sm space-y-1 mb-4">
-                <li class="flex justify-between"><span>Hidratação Profunda</span><span
-                    class="font-semibold text-blue-600">1800 Kz</span></li>
-                <li class="flex justify-between"><span>Nutrição Capilar</span><span
-                    class="font-semibold text-blue-600">1600 Kz</span></li>
-                <li class="flex justify-between"><span>Cauterização</span><span class="font-semibold text-blue-600">2500
-                    Kz</span></li>
-              </ul>
-              <a href="../html/tratamento.html"
-                class="inline-block bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Ver
-                Mais</a>
-            </div>
-          </div>
-
-          <!-- Serviço 5 -->
-          <div class="min-w-[300px] bg-white rounded-xl shadow-lg hover:shadow-2xl transition flex-shrink-0">
-            <img src="../img/design.jpg" alt="Design de Sobrancelhas" class="rounded-t-xl w-full h-60 object-cover">
-            <div class="p-4">
-              <h3 class="text-xl font-semibold text-gray-800 mb-1">Design de Sobrancelhas</h3>
-              <p class="text-gray-600 mb-2">Realce seu olhar com técnicas profissionais.</p>
-              <ul class="text-left text-gray-700 text-sm space-y-1 mb-4">
-                <li class="flex justify-between"><span>Henna</span><span class="font-semibold text-blue-600">800
-                    Kz</span></li>
-                <li class="flex justify-between"><span>Fio a Fio</span><span class="font-semibold text-blue-600">1000
-                    Kz</span></li>
-                <li class="flex justify-between"><span>Design Completo</span><span
-                    class="font-semibold text-blue-600">1500 Kz</span></li>
-              </ul>
-              <a href="../html/sombracelha.html"
-                class="inline-block bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Ver
-                Mais</a>
-            </div>
-          </div>
-
-        </div>
+        
 
         <!-- Botão Direita -->
-        <button id="nextService"
+        <button id="nextService"></button>
+
+        <!-- <button id="nextService" 
           class="absolute right-0 top-1/2 transform -translate-y-1/2 bg-blue-600 text-white p-3 rounded-full shadow hover:bg-blue-700 transition z-10">
           <i class="fas fa-chevron-right"></i>
-        </button>
+        </button>-->
       </div>
     </div>
   </section>
@@ -283,15 +189,14 @@
       class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center text-center sm:text-left space-y-6 sm:space-y-0">
 
       <div class="w-full sm:w-auto">
-        <h2 class="font-bold text-lg mb-2">Salão de Beleza</h2>
+        <h2 class="font-bold text-lg mb-2">Salão de Beleza Isabel</h2>
         <p>&copy; 2025 Todos os direitos reservados.</p>
       </div>
 
       <div class="w-full sm:w-auto " id="contato">
 
         <h2 class="font-bold text-lg mb-2">Contato</h2>
-        <p><i class="fa fa-phone mr-2"></i> +244 948 211 806</p>
-        <p><i class="fa fa-envelope mr-2"></i> inocenciomateus18@gmail.com</p>
+        <p><i class="fa fa-phone mr-2"></i> +244 991 704 527</p>
         <p><i class="fa fa-map-marker-alt mr-2"></i> Benguela, Angola</p>
       </div>
 
@@ -307,5 +212,7 @@
 
 
 </body>
+
+
 
 </html>

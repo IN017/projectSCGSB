@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salão de Beleza - Cortes de Cabelo</title>
+
+  <!-- Tailwind CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS e JS -->
+  <link rel="stylesheet" href="../css/corte.css">
+  <script defer src="../js/corte.js"></script>
+  <script defer src="../js/clienteMenu.js"></script>
+  <script defer src="../js/mobileMenu.js"></script>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+
+  <!-- Menu Mobile -->
+  <div id="mobileMenu"
+    class="fixed top-10 bottom-0 left-0 right-0 inset-0 bg-black bg-opacity-60 hidden z-40 md:hidden">
+    <div class="bg-white w-64 h-full shadow-xl p-6 flex flex-col">
+
+      <!-- LINKS -->
+      <div class="flex flex-col space-y-6">
+        <nav class="flex flex-col justify-center space-y-6 ">
+          <a href="index.html#home" class="text-lg text-gray-700 hover:text-blue-600">Início</a>
+          <a href="index.html#servicos" class="text-lg text-gray-700 hover:text-blue-600">Serviços</a>
+          <a href="index.html#sobre" class="text-lg text-gray-700 hover:text-blue-600">Sobre</a>
+          <a href="#contato" class="text-lg text-gray-700 hover:text-blue-600">Contato</a>
+        </nav>
+      </div>
+
+      <!-- BOTÃO NO FUNDO -->
+      <a href="../html/login.html"
+        class="mt-auto bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold text-center hover:bg-blue-700 transition">
+        Login
+      </a>
+
+    </div>
+  </div>
+
+
+  <!-- NAVBAR -->
+  <header class="bg-white shadow-md fixed w-full top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <!-- <button onclick="history.back()" class="text-2xl text-blue-600 hover:text-blue-800"> 
+        <i class="fa fa-arrow-left"></i>-->
+      </button>
+      <a href="index.html" class="flex items-center space-x-2 group">
+        <span class="text-3xl font-extrabold text-pink-500 group-hover:text-blue-500 transition duration-300">
+          Salão de <span class="text-blue-700">Beleza Isabel</span>
+        </span>
+      </a>
+
+      <nav class="hidden md:flex space-x-8">
+        <a href="index.html#home" class="hover:text-blue-600 font-medium">Início</a>
+        <a href="index.html#servicos" class="hover:text-blue-600 font-medium">Serviços</a>
+        <a href="index.html#sobre" class="hover:text-blue-600 font-medium">Sobre</a>
+        <a href="#contato" class="hover:text-blue-600 font-medium">Contato</a>
+      </nav>
+
+      <div id="menuLinks" class="flex gap-4 items-center"></div>
+
+      <button id="openMenu" class="md:hidden text-2xl">
+        <i class="fa fa-bars"></i>
+        </butto>
+
+
+
+    </div>
+  </header>
+
+  <main class="pt-20">
+
+    <!-- HERO / CARROSSEL -->
+    <section class="carousel relative mb-10">
+      <div class="slides relative h-64">
+        <img src="../img/corte.jpg" alt="Corte 1"
+          class="carousel-slide opacity-100 absolute inset-0 w-full h-full object-cover">
+        <img src="../img/ino.jpg" alt="Corte 2"
+          class="carousel-slide opacity-0 absolute inset-0 w-full h-full object-cover">
+        <img src="../img/yano.jpg" alt="Corte 3"
+          class="carousel-slide opacity-0 absolute inset-0 w-full h-full object-cover">
+      </div>
+
+      <!-- Indicadores -->
+      <div class="carousel-indicators absolute bottom-4 w-full flex justify-center z-20"></div> -->
+
+      <!-- Botões de navegação 
+      <button id="prev"
+        class="absolute left-2 top-1/2 transform -translate-y-1/2 bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 transition">&lt;</button>
+      <button id="next"
+        class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 transition">&gt;</button>
+        -->
+    </section>
+
+    <!-- HORÁRIO -->
+    <section class="py-10 bg-white">
+      <div class="max-w-4xl mx-auto text-center">
+        <h2 class="text-2xl font-bold text-blue-600 mb-4">Horário de Funcionamento</h2>
+        <p class="text-gray-700">Seg - Sábado: 08h00 - 20h00 | Domingo: Fechado</p>
+      </div>
+    </section>
+
+
+    <!-- SEÇÃO DE SERVIÇOS -->
+    <section class="py-16 bg-gray-50">
+      <div class="max-w-6xl mx-auto px-4 text-center">
+        <h2 class="text-3xl md:text-4xl font-bold text-blue-600 mb-10">
+          Detalhes do Serviço
+        </h2>
+
+        <!-- CONTAINER DINÂMICO -->
+        <div id="servicoContainer" class="space-y-6"></div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL FUNCIONÁRIOS -->
+  <div id="modalFuncionarios" class="fixed inset-0 bg-black bg-opacity-60 hidden z-50 flex items-center justify-center">
+    <div class="bg-white w-full max-w-4xl rounded-xl shadow-lg p-6 relative">
+
+      <!-- FECHAR -->
+      <button id="fecharModal" class="absolute top-4 right-4 text-gray-500 hover:text-red-600 text-xl">
+        <i class="fa fa-times"></i>
+      </button>
+
+      <h2 class="text-2xl font-bold text-blue-600 mb-4">
+        Selecione um Profissional
+      </h2>
+
+      <!-- TABELA -->
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="bg-gray-100 text-left">
+              <th class="p-3">Nome</th>
+              <th class="p-3">Email</th>
+              <th class="p-3">Cargo</th>
+              <th class="p-3 text-center">Selecionar</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaFuncionarios"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-8 mt-auto">
+    <div
+      class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center text-center sm:text-left space-y-6 sm:space-y-0">
+
+      <div class="w-full sm:w-auto">
+        <h2 class="font-bold text-lg mb-2">Salão de Beleza Isabel</h2>
+        <p>&copy; 2025 Todos os direitos reservados.</p>
+      </div>
+
+      <div class="w-full sm:w-auto" id="contato">
+        <h2 class="font-bold text-lg mb-2">Contato</h2>
+        <p><i class="fa fa-phone mr-2"></i> +244 991 704 527</p>
+        <p><i class="fa fa-map-marker-alt mr-2"></i> Benguela, Angola</p>
+      </div>
+
+      <div class="flex space-x-4 text-lg justify-center sm:justify-start w-full sm:w-auto">
+        <a href="#" class="hover:text-gray-200"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" class="hover:text-gray-200"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="hover:text-gray-200"><i class="fab fa-whatsapp"></i></a>
+      </div>
+
+    </div>
+  </footer>
+
+</body>
+
+</html>

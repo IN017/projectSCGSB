@@ -12,7 +12,7 @@
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-  
+
   <!-- CSS -->
   <link rel="stylesheet" href="../css/style.css">
 
@@ -46,6 +46,9 @@
         <a href="menuServicos" class="flex items-center gap-3 p-2 rounded-lg hover:bg-blue-600 transition"><i
             class="fa fa-briefcase"></i> Serviços</a>
 
+        <a href="menuCategorias" class="flex items-center gap-3 p-2 rounded-lg hover:bg-blue-600 transition"><i
+            class="fa-solid fa-tags"></i> Categorias</a>
+
         <a href="#" class="flex items-center gap-3 p-2 rounded-lg hover:bg-blue-600 transition"><i
             class="fa fa-calendar"></i> Agendamentos</a>
 
@@ -67,6 +70,7 @@
               <i class="fa fa-user-plus"></i>
               <span>Funcionário</span>
             </a>
+
 
             <!-- Perfil -->
             <a href="../html/perfil_admin.html" class="flex items-center gap-3 px-4 py-2 hover:bg-blue-600">
@@ -126,6 +130,10 @@
       </div>
       <div class="bg-white p-4 rounded-2xl shadow-md border-l-4 border-green-500 hover:scale-105 transition">
         <i class="fa fa-briefcase text-green-500"></i> Serviços<br><span id="totalServicos"
+          class="text-xl font-bold">...</span>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow-md border-l-4 border-yellow-500 hover:scale-105 transition">
+        <i class="fa-solid fa-tags text-yellow-500"></i> Categorias<br><span id="totalCategoria"
           class="text-xl font-bold">...</span>
       </div>
       <div class="bg-white p-4 rounded-2xl shadow-md border-l-4 border-purple-500 hover:scale-105 transition">
@@ -261,9 +269,11 @@
           <thead class="bg-blue-500 text-white text-left">
             <tr>
               <th class="px-4 py-3">Nome</th>
+              <th class="px-4 py-3">Categoria</th>
               <th class="px-4 py-3">Descrição</th>
               <th class="px-4 py-3">Preço (Kz)</th>
               <th class="px-4 py-3">Duração (min)</th>
+              <th class="px-4 py-3">imagem</th>
               <th class="px-4 py-3 text-center acoes-col">Ações</th>
             </tr>
           </thead>
@@ -275,21 +285,62 @@
 
     <!-- Modal para Criar / Editar Serviço -->
     <div id="servicoModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div class="bg-white rounded-xl shadow-lg w-96 p-6">
-        <h3 id="servicoModalTitle" class="text-lg font-bold mb-4">Adicionar Serviço</h3>
-        <form id="servicoForm" class="space-y-4">
-          <p id="servicoErro" class="hidden text-red-600 bg-red-100 px-3 py-2 rounded"></p>
+
+      <div class="bg-white rounded-xl shadow-lg w-full max-w-4xl p-6">
+
+        <h3 id="servicoModalTitle" class="text-lg font-bold mb-4 border-b pb-2">
+          Adicionar Serviço
+        </h3>
+
+        <form id="servicoForm" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+          <p id="servicoErro" class="hidden md:col-span-3 text-red-600 bg-red-100 px-3 py-2 rounded">
+          </p>
+
           <input type="hidden" id="servicoId">
-          <input type="text" id="servicoNome" placeholder="Nome do serviço" class="w-full border px-3 py-2 rounded-lg">
-          <textarea id="servicoDescricao" placeholder="Descrição" class="w-full border px-3 py-2 rounded-lg"></textarea>
-          <input type="number" id="servicoPreco" placeholder="Preço (Kz)" class="w-full border px-3 py-2 rounded-lg">
-          <input type="number" id="servicoDuracao" placeholder="Duração (min)"
-            class="w-full border px-3 py-2 rounded-lg">
-          <div class="flex justify-end space-x-2">
-            <button type="button" id="cancelServicoModal"
-              class="px-4 py-2 rounded-lg border hover:bg-gray-100">Cancelar</button>
-            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">Salvar</button>
+
+          <!-- COLUNA ESQUERDA (CAMPOS) -->
+          <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <input type="text" id="servicoNome" placeholder="Nome do serviço"
+              class="w-full border px-3 py-2 rounded-lg">
+
+            <select id="servicoCategoria" class="w-full border px-3 py-2 rounded-lg">
+              <option value="">Selecione a categoria</option>
+            </select>
+
+            <input type="number" id="servicoPreco" placeholder="Preço (Kz)" class="w-full border px-3 py-2 rounded-lg">
+
+            <input type="number" id="servicoDuracao" placeholder="Duração (min)"
+              class="w-full border px-3 py-2 rounded-lg">
+
+            <textarea id="servicoDescricao" placeholder="Descrição"
+              class="md:col-span-2 w-full border px-3 py-2 rounded-lg resize-none">
+      </textarea>
           </div>
+
+          <!-- COLUNA DIREITA (IMAGEM) -->
+          <div class="flex flex-col items-center gap-3">
+
+            <label
+              class="w-full h-44 border-2 border-dashed rounded-lg flex items-center justify-center cursor-pointer hover:bg-gray-50 text-gray-500">
+              Escolher imagem
+              <input type="file" id="servicoImagem" accept="image/*" class="hidden">
+            </label>
+
+            <img id="previewImagem" class="hidden w-full h-44 object-cover rounded" />
+          </div>
+
+          <!-- BOTÕES -->
+          <div class="md:col-span-3 flex justify-end gap-3 pt-4 border-t">
+            <button type="button" id="cancelServicoModal" class="px-4 py-2 rounded-lg border hover:bg-gray-100">
+              Cancelar
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">
+              Salvar
+            </button>
+          </div>
+
         </form>
       </div>
     </div>
@@ -309,6 +360,104 @@
       </div>
     </div>
 
+    <!-- ================== CATEGORIAS ================== -->
+    <div id="categoriasContainer" class="hidden p-6">
+
+      <!-- Cabeçalho -->
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-2xl font-semibold text-gray-800">
+          Lista de Categorias
+        </h3>
+
+        <button id="addCategoriaBtn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+          + Adicionar Categoria
+        </button>
+      </div>
+
+      <!-- Pesquisa -->
+      <div class="flex flex-wrap items-center gap-4 mb-5">
+        <input id="searchCategoria" type="text" placeholder="Pesquisar categoria..."
+          class="flex-1 border border-gray-300 px-3 py-2 rounded-lg focus:ring focus:ring-blue-300">
+      </div>
+
+      <!-- Tabela -->
+      <div class="overflow-x-auto bg-white rounded-xl shadow-md">
+        <table class="min-w-full text-sm text-gray-700">
+          <thead class="bg-blue-500 text-white text-left">
+            <tr>
+              <th class="px-4 py-3">Nome</th>
+              <th class="px-4 py-3">Descrição</th>
+              <th class="px-4 py-3">Posição</th>
+              <th class="px-4 py-3 text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="CategoriaTableBody" class="divide-y divide-gray-200"></tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- ================== MODAL CRIAR / EDITAR CATEGORIA ================== -->
+    <div id="categoriaModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+
+      <div class="bg-white rounded-xl shadow-lg w-96 p-6">
+        <h3 id="categoriaModalTitle" class="text-lg font-bold mb-4">
+          Adicionar Categoria
+        </h3>
+
+        <form id="categoriaForm" class="space-y-4">
+
+          <p id="categoriaErro" class="hidden text-red-600 bg-red-100 px-3 py-2 rounded"></p>
+
+          <input type="hidden" id="categoriaId">
+
+          <input type="text" id="categoriaNome" placeholder="Nome da categoria"
+            class="w-full border px-3 py-2 rounded-lg" required>
+
+          <textarea id="categoriaDescricao" placeholder="Descrição"
+            class="w-full border px-3 py-2 rounded-lg"></textarea>
+
+          <input type="number" id="categoriaOrdem" placeholder="Posição" class="w-full border px-3 py-2 rounded-lg">
+
+          <div class="flex justify-end space-x-2">
+            <button type="button" id="cancelCategoriaModal" class="px-4 py-2 rounded-lg border hover:bg-gray-100">
+              Cancelar
+            </button>
+
+            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">
+              Salvar
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+    <!-- ================== MODAL CONFIRMAÇÃO EXCLUSÃO ================== -->
+    <div id="confirmCategoriaModal"
+      class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+
+      <div class="bg-white p-6 rounded-xl shadow-xl w-80 text-center">
+        <h3 class="text-lg font-semibold mb-3 text-gray-800">
+          Confirmar exclusão
+        </h3>
+
+        <p class="text-gray-600 mb-5">
+          Tem certeza que deseja excluir esta categoria?
+        </p>
+
+        <div class="flex justify-center gap-3">
+          <button id="cancelDeleteCategoria" class="px-4 py-2 rounded-lg border hover:bg-gray-100 transition">
+            Cancelar
+          </button>
+
+          <button id="confirmDeleteCategoria"
+            class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition">
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
 
 
     <!-- AGENDAMENTOS -->
@@ -459,6 +608,7 @@
               <th class="px-4 py-3">Nome</th>
               <th class="px-4 py-3">Sobrenome</th>
               <th class="px-4 py-3">Email</th>
+              <th class="px-4 py-3">Categoria</th>
               <th class="px-4 py-3">Cargo</th>
               <th class="px-4 py-3">Salário</th>
               <th class="px-4 py-3">Ações</th>
@@ -488,6 +638,11 @@
             <input type="text" id="funcSobrenome" placeholder="Sobrenome" class="border px-3 py-2 rounded-lg"
               required />
             <input type="email" id="funcEmail" placeholder="Email" class="border px-3 py-2 rounded-lg" required />
+
+            <select id="FuncionarioCategoria" class="w-full border px-3 py-2 rounded-lg">
+              <option value="">Selecione a categoria</option>
+            </select>
+            
             <input type="text" id="funcCargo" placeholder="Cargo" class="border px-3 py-2 rounded-lg" required />
             <input type="number" id="funcSalario" placeholder="Salário (KZ)" class="border px-3 py-2 rounded-lg"
               required />
@@ -586,11 +741,29 @@
 
           console.log(dataFuncionarios)
           document.getElementById("totalFuncionarios").textContent = dataFuncionarios.count || 0;
+        
+
+
+          // Total de Categoria
+          const resCategoria = await fetch("http://localhost:3000/api/private/categoria/count", {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            }
+          });
+          const dataCategoria = await resCategoria.json();
+
+          console.log(dataCategoria)
+          document.getElementById("totalCategoria").textContent = dataCategoria.count || 0;
+         
 
 
         } catch (error) {
           console.error("Erro ao carregar totais:", error);
         }
+
+
       }
 
       carregarTotais();

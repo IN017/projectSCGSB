@@ -72,8 +72,6 @@ class ClienteController {
     }
   }
 
-  
-
 
   
   // BUSCAR POR ID  
@@ -82,7 +80,7 @@ class ClienteController {
     try {
       const cliente = await ClienteService.buscarClientePorId(req.params.id);
       res.status(200).json(cliente);
-      console.log(cliente)
+      // console.log(cliente)
     } catch (err) {
       res.status(404).json({ erro: err.message });
     }

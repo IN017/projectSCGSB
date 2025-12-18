@@ -44,6 +44,21 @@ class AgendamentoService {
     });
   }
 
+  static async verificarHorarioOcupado(funcionarioId, data_hora) {
+    if (!funcionarioId || !data_hora) {
+      throw new Error("Funcionário e data/hora são obrigatórios.");
+    }
+  
+    const agendamentoExistente = await Agendamento.findOne({
+      where: {
+        funcionarioId,
+        data_hora
+      }
+    });
+  
+    return !!agendamentoExistente; // true se estiver ocupado, false se livre
+  }
+
 
   static async listarAgendamentosPorcliente(clienteId){
     return await Agendamento.findAll({

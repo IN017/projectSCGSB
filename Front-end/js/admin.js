@@ -485,6 +485,7 @@ pegaradmin();
   const cancelFuncionarioModal = document.getElementById("cancelFuncionarioModal");
   const saveFuncionarioBtn = document.getElementById("saveFuncionarioBtn");
   const searchFuncionario = document.getElementById("searchFuncionario");
+  const funcionarioCategoria = document.getElementById("FuncionarioCategoria")
 
   const funcionarioId = document.getElementById("funcionarioId");
   const funcNome = document.getElementById("funcNome");
@@ -500,11 +501,36 @@ pegaradmin();
     console.log(`[${type}] ${msg}`);
   }
 
-  // ABRIR MODAL
-  addFuncionarioBtn.addEventListener("click", () => abrirModalFuncionario(null, false));
+  // Carregar categorias no select
+  async function carregarCategorias() {
+    if (!funcionarioCategoria) return;
+    try {
+      const res = await fetch("http://localhost:3000/api/private/categoria", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error("Erro ao carregar categorias");
+      const categorias = await res.json();
+      funcionarioCategoria.innerHTML = `<option value="">Selecione a categoria</option>`;
+      categorias.forEach(c => {
+        const option = document.createElement("option");
+        option.value = c.id;
+        option.textContent = c.nome;
+        funcionarioCategoria.appendChild(option);
+      });
+    } catch (err) {
+      console.error("Erro carregarCategorias:", err);
+    }
+  }
+
+ // ABRIR MODAL
+addFuncionarioBtn.addEventListener("click", async () => {
+  await carregarCategorias(); 
+  abrirModalFuncionario(null, false);
+});
 
   // FUNÇÃO PARA ABRIR MODAL
   window.abrirModalFuncionario = async (id = null, editar = false) => {
+    await carregarCategorias(); 
     funcionarioForm.reset();
     funcionarioModal.classList.remove("hidden");
     funcModalTitle.textContent = editar ? "Editar Funcionário" : "Adicionar Funcionário";
@@ -523,6 +549,7 @@ pegaradmin();
         funcEmail.value = f.email;
         funcCargo.value = f.cargo;
         funcSalario.value = f.salario;
+        funcionarioCategoria.value = f.categoriaId
 
       } catch {
         showToast("Erro ao carregar funcionário.", "error");
@@ -581,6 +608,7 @@ pegaradmin();
           <td class="px-4 py-3">${f.nome}</td>
           <td class="px-4 py-3">${f.sobrenome}</td>
           <td class="px-4 py-3">${f.email}</td>
+          <td class="px-4 py-3">${f.categoria?.nome || "-"}</td>
           <td class="px-4 py-3">${f.cargo}</td>
           <td class="px-4 py-3">${f.salario} KZ</td>
           <td class="px-4 py-3 flex gap-3">
@@ -702,6 +730,7 @@ pegaradmin();
       email: funcEmail.value,
       cargo: funcCargo.value,
       salario: funcSalario.value,
+      categoriaId: funcionarioCategoria.value,
       administradorId
     };
 
@@ -752,13 +781,9 @@ pegaradmin();
 })();
 
 
-
-
 // SERVIÇOS  
-
 document.addEventListener("DOMContentLoaded", () => {
   const token = localStorage.getItem("token") || "";
-
   if (!token) return console.warn("Token não encontrado — seção de serviços não carregada.");
 
   const servicosLink = document.querySelector('a[href="menuServicos"]');
@@ -776,10 +801,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const servicoDescricao = document.getElementById("servicoDescricao");
   const servicoPreco = document.getElementById("servicoPreco");
   const servicoDuracao = document.getElementById("servicoDuracao");
+  const servicoCategoria = document.getElementById("servicoCategoria");
+  const servicoImagem = document.getElementById("servicoImagem");
+  const previewImagem = document.getElementById("previewImagem");
   const searchServico = document.getElementById("searchServico");
-  const admin = JSON.parse(localStorage.getItem("admin"))
-  const administradorId = admin?.id;
 
+  const admin = JSON.parse(localStorage.getItem("admin"));
+  const administradorId = admin?.id;
 
   const servicoErro = document.getElementById("servicoErro");
 
@@ -793,26 +821,22 @@ document.addEventListener("DOMContentLoaded", () => {
     carregarServicos();
   });
 
-  //  Carregar serviços da API
+  // Carregar serviços da API
   async function carregarServicos() {
     servicosTableBody.innerHTML = `
-      <tr><td colspan="8" class="text-center py-4 text-gray-600">Carregando...</td></tr>
+      <tr><td colspan="7" class="text-center py-4 text-gray-600">Carregando...</td></tr>
     `;
-
     try {
       const res = await fetch("http://localhost:3000/api/private/servicos", {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (!res.ok) throw new Error("Erro ao carregar serviços");
-
       const servicos = await res.json();
       servicosTableBody.innerHTML = "";
 
       if (!Array.isArray(servicos) || servicos.length === 0) {
         servicosTableBody.innerHTML = `
-          <tr><td colspan="8" class="text-center py-4 text-gray-500">
-            Nenhum serviço encontrado.
-          </td></tr>`;
+          <tr><td colspan="7" class="text-center py-4 text-gray-500">Nenhum serviço encontrado.</td></tr>`;
         return;
       }
 
@@ -821,43 +845,84 @@ document.addEventListener("DOMContentLoaded", () => {
         tr.className = "hover:bg-gray-50 transition";
         tr.innerHTML = `
           <td class="px-4 py-3">${servico.nome}</td>
+          <td class="px-4 py-3">${servico.categoria?.nome || "-"}</td>
           <td class="px-4 py-3">${servico.descricao || "-"}</td>
           <td class="px-4 py-3">${servico.preco}</td>
           <td class="px-4 py-3">${servico.duracao} min</td>
+          <td class="px-4 py-3">
+            ${servico.imagem ? `<img src="http://localhost:3000/${servico.imagem}" class="w-16 h-16 object-cover rounded" />` : "-"}
+          </td>
           <td class="px-4 py-3 text-center acoes-col">
             <div class="inline-flex gap-3">
               <button class="text-blue-600 hover:text-blue-700"
-                onclick="abrirModalServico(${servico.id}, true)"> <i class="fa fa-edit "> </i></button>
+                onclick="abrirModalServico(${servico.id}, true)"><i class="fa fa-edit"></i></button>
               <button class="text-red-600 hover:text-red-700"
                 onclick="abrirConfirmarExclusaoServico(${servico.id})"><i class="fa fa-trash"></i></button>
             </div>
           </td>
         `;
-
         servicosTableBody.appendChild(tr);
       });
-
     } catch (error) {
       console.error("Erro carregarServicos:", error);
-      servicosTableBody.innerHTML = `
-        <tr><td colspan="8" class="text-center py-4 text-red-600">Erro ao carregar serviços.</td></tr>
-      `;
+      servicosTableBody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-red-600">Erro ao carregar serviços.</td></tr>`;
       if (typeof showToast === "function") showToast("Erro ao carregar serviços", "error");
     }
   }
 
+  // Carregar categorias no select
+  async function carregarCategorias() {
+    if (!servicoCategoria) return;
+    try {
+      const res = await fetch("http://localhost:3000/api/private/categoria", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error("Erro ao carregar categorias");
+      const categorias = await res.json();
+      servicoCategoria.innerHTML = `<option value="">Selecione a categoria</option>`;
+      categorias.forEach(c => {
+        const option = document.createElement("option");
+        option.value = c.id;
+        option.textContent = c.nome;
+        servicoCategoria.appendChild(option);
+      });
+    } catch (err) {
+      console.error("Erro carregarCategorias:", err);
+    }
+  }
+
+  // Preview de imagem
+  servicoImagem?.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) {
+      previewImagem.src = "";
+      previewImagem.classList.add("hidden");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = evt => {
+      previewImagem.src = evt.target.result;
+      previewImagem.classList.remove("hidden");
+    };
+    reader.readAsDataURL(file);
+  });
+
   // Abrir modal
-  window.abrirModalServico = async function (id = null, isEdit = false) {
+  window.abrirModalServico = async function(id = null, isEdit = false) {
     servicoForm.reset();
     servicoErro.classList.add("hidden");
     servicoErro.textContent = "";
+    previewImagem.src = "";
+    previewImagem.classList.add("hidden");
     servicoModal.classList.remove("hidden");
+
+    await carregarCategorias();
 
     if (isEdit && id != null) {
       servicoModalTitle.textContent = "Editar Serviço";
       try {
         const res = await fetch(`http://localhost:3000/api/private/servicos/${id}`, {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: { Authorization: `Bearer ${token}` }
         });
         if (!res.ok) throw new Error("Erro ao obter serviço");
         const s = await res.json();
@@ -866,6 +931,11 @@ document.addEventListener("DOMContentLoaded", () => {
         servicoDescricao.value = s.descricao;
         servicoPreco.value = s.preco;
         servicoDuracao.value = s.duracao;
+        servicoCategoria.value = s.categoriaId || "";
+        if (s.imagem) {
+          previewImagem.src = `http://localhost:3000/${s.imagem}`;
+          previewImagem.classList.remove("hidden");
+        }
       } catch (err) {
         console.error("abrirModalServico:", err);
         if (typeof showToast === "function") showToast("Erro ao carregar serviço", "error");
@@ -876,34 +946,321 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  if (addServicoBtn) addServicoBtn.addEventListener("click", () => abrirModalServico(null, false));
-  if (cancelServicoModal) cancelServicoModal.addEventListener("click", () => servicoModal.classList.add("hidden"));
+  addServicoBtn?.addEventListener("click", () => abrirModalServico(null, false));
+  cancelServicoModal?.addEventListener("click", () => servicoModal.classList.add("hidden"));
 
   // Salvar serviço
   servicoForm.addEventListener("submit", async e => {
     e.preventDefault();
-    const id = servicoId.value;
+  
     const preco = parseFloat(servicoPreco.value);
     const duracao = parseInt(servicoDuracao.value);
-
+  
     if (!servicoNome.value.trim() || isNaN(preco) || preco <= 0 || isNaN(duracao) || duracao <= 0) {
       servicoErro.textContent = "Preencha todos os campos corretamente!";
       servicoErro.classList.remove("hidden");
       return;
     }
+  
+    const formData = new FormData();
+  
+    formData.append("nome", servicoNome.value.trim());
+    formData.append("descricao", servicoDescricao.value.trim());
+    formData.append("preco", preco);
+    formData.append("duracao", duracao);
+    formData.append("categoriaId", servicoCategoria.value);
+  
+    if (servicoImagem.files[0]) {
+      formData.append("imagem", servicoImagem.files[0]); 
+    }
+  
+    const id = servicoId.value;
+    await salvarServico(formData, id);
+  });
 
-    const payload = {
-      nome: servicoNome.value.trim(),
-      descricao: servicoDescricao.value.trim(),
-      preco,
-      duracao,
-      administradorId
-    };
+  async function salvarServico(formData, id) {
+    try {
+      const url = id
+        ? `http://localhost:3000/api/private/servicos/${id}`
+        : `http://localhost:3000/api/private/servicos`;
+  
+      const method = id ? "PUT" : "POST";
+  
+      const res = await fetch(url, {
+        method,
+        headers: {
+          Authorization: `Bearer ${token}`, // ⚠️ NÃO colocar Content-Type
+        },
+        body: formData, // ✅ multipart/form-data
+      });
+  
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        servicoErro.textContent = data?.erro || "Erro ao salvar serviço";
+        servicoErro.classList.remove("hidden");
+        return;
+      }
+  
+      if (typeof showToast === "function") {
+        showToast(id ? "Serviço atualizado" : "Serviço criado", "success");
+      }
+  
+      servicoModal.classList.add("hidden");
+      await carregarServicos();
+  
+    } catch (err) {
+      console.error(err);
+      servicoErro.textContent = "Erro ao comunicar com o servidor";
+      servicoErro.classList.remove("hidden");
+    }
+  }
+  // Modal de confirmação para deletar serviço  
+  const confirmServicoModal = document.getElementById("confirmServicoModal");
+  const cancelDeleteServicoEl = document.getElementById("cancelDeleteServico");
+  const confirmDeleteServicoEl = document.getElementById("confirmDeleteServico");
+  let idToDelete = null;
+
+  window.abrirConfirmarExclusaoServico = function(id) {
+    idToDelete = id;
+    confirmServicoModal?.classList.remove("hidden");
+  };
+
+  cancelDeleteServicoEl?.addEventListener("click", () => {
+    confirmServicoModal.classList.add("hidden");
+    idToDelete = null;
+  });
+
+  confirmDeleteServicoEl?.addEventListener("click", async () => {
+    if (!idToDelete) return;
+    try {
+      const res = await fetch(`http://localhost:3000/api/private/servicos/${idToDelete}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data?.erro || "Erro ao deletar serviço");
+      }
+      if (typeof showToast === "function") showToast("Serviço deletado com sucesso", "success");
+      confirmServicoModal.classList.add("hidden");
+      idToDelete = null;
+      await carregarServicos();
+    } catch (err) {
+      console.error("Erro deletarServico:", err);
+      if (typeof showToast === "function") showToast("Erro ao deletar serviço", "error");
+    }
+  });
+
+  // Filtro de Serviços na tabela  
+  searchServico?.addEventListener("input", (e) => {
+    const q = e.target.value.toLowerCase().trim();
+    const linhas = servicosTableBody.querySelectorAll("tr");
+    let encontrou = false;
+
+    const mensagem = servicosTableBody.querySelector(".nenhum-encontrado");
+    if (mensagem) mensagem.remove();
+
+    linhas.forEach(tr => {
+      const nomeTd = tr.querySelector("td");
+      if (!nomeTd) return;
+      const nome = nomeTd.innerText.toLowerCase().trim();
+      if (q === "" || nome.startsWith(q)) {
+        tr.style.display = "";
+        encontrou = true;
+      } else {
+        tr.style.display = "none";
+      }
+    });
+
+    if (!encontrou && q !== "") {
+      const row = document.createElement("tr");
+      row.classList.add("nenhum-encontrado");
+      row.innerHTML = `<td colspan="7" class="text-center py-4 text-gray-500">Nenhum serviço encontrado.</td>`;
+      servicosTableBody.appendChild(row);
+    }
+  });
+});
+
+// CATEGORIA
+document.addEventListener("DOMContentLoaded", () => {
+  const token = localStorage.getItem("token") || "";
+  if (!token) return console.warn("Token não encontrado — seção de categorias não carregada.");
+
+  // Elementos
+  const categoriasLink = document.querySelector('a[href="menuCategorias"]');
+  const categoriasContainer = document.getElementById("categoriasContainer");
+  const categoriasTableBody = document.getElementById("CategoriaTableBody");
+
+  const addCategoriaBtn = document.getElementById("addCategoriaBtn");
+  const categoriaModal = document.getElementById("categoriaModal");
+  const categoriaModalTitle = document.getElementById("categoriaModalTitle");
+  const categoriaForm = document.getElementById("categoriaForm");
+  const cancelCategoriaModal = document.getElementById("cancelCategoriaModal");
+
+  const categoriaId = document.getElementById("categoriaId");
+  const categoriaNome = document.getElementById("categoriaNome");
+  const categoriaDescricao = document.getElementById("categoriaDescricao");
+  const categoriaOrdem = document.getElementById("categoriaOrdem");
+  const categoriaErro = document.getElementById("categoriaErro");
+
+  const searchCategoria = document.getElementById("searchCategoria");
+
+  const confirmCategoriaModal = document.getElementById("confirmCategoriaModal");
+  const cancelDeleteCategoriaEl = document.getElementById("cancelDeleteCategoria");
+  const confirmDeleteCategoriaEl = document.getElementById("confirmDeleteCategoria");
+
+  let categorias = [];
+  let categoriaToDelete = null;
+
+  //  FUNÇÕES AUXILIARES 
+  const showModal = (modal) => modal.classList.remove("hidden");
+  const hideModal = (modal) => modal.classList.add("hidden");
+  const showError = (message) => {
+    categoriaErro.textContent = message;
+    categoriaErro.classList.remove("hidden");
+  };
+  const hideError = () => categoriaErro.classList.add("hidden");
+
+  //  CARREGAR CATEGORIAS 
+  async function carregarCategorias() {
+    categoriasTableBody.innerHTML = `
+      <tr><td colspan="4" class="text-center py-4 text-gray-600">Carregando...</td></tr>
+    `;
 
     try {
-      const url = id ? `http://localhost:3000/api/private/servicos/${id}` : `http://localhost:3000/api/private/servicos`;
-      const method = id ? "PUT" : "POST";
+      const res = await fetch("http://localhost:3000/api/private/categoria", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error("Erro ao carregar categorias");
+      categorias = await res.json();
 
+      if (!Array.isArray(categorias) || categorias.length === 0) {
+        categoriasTableBody.innerHTML = `
+          <tr><td colspan="4" class="text-center py-4 text-gray-500">Nenhuma categoria encontrada.</td></tr>
+        `;
+        return;
+      }
+
+      renderCategorias(categorias);
+    } catch (err) {
+      console.error("Erro carregarCategorias:", err);
+      categoriasTableBody.innerHTML = `
+        <tr><td colspan="4" class="text-center py-4 text-red-600">Erro ao carregar categorias.</td></tr>
+      `;
+      if (typeof showToast === "function") showToast("Erro ao carregar categorias", "error");
+    }
+  }
+
+  //  RENDER CATEGORIAS 
+  function renderCategorias(data) {
+    categoriasTableBody.innerHTML = "";
+
+    data.forEach(cat => {
+      const tr = document.createElement("tr");
+      tr.className = "hover:bg-gray-50 transition";
+      tr.dataset.id = cat.id; 
+
+      tr.innerHTML = `
+        <td class="px-4 py-3">${cat.nome}</td>
+        <td class="px-4 py-3">${cat.descricao || "-"}</td>
+        <td class="px-4 py-3">${cat.ordem || "-"}</td>
+        <td class="px-4 py-3 text-center space-x-2">
+          <button class="text-blue-600 hover:text-blue-700"
+            onclick="abrirModalCategoria(${cat.id}, true)"> <i class="fa fa-edit"></i> </button>
+          <button class="text-red-600 hover:text-red-700"
+            onclick="abrirConfirmarExclusaoCategoria(${cat.id})"><i class="fa fa-trash"></i></button>
+        </td>
+      `;
+      categoriasTableBody.appendChild(tr);
+    });
+  }
+
+  //  ABRIR MODAL 
+  window.abrirModalCategoria = async function(id = null, isEdit = false) {
+    categoriaForm.reset();
+    hideError();
+    showModal(categoriaModal);
+
+    if (isEdit && id != null) {
+      categoriaModalTitle.textContent = "Editar Categoria";
+      try {
+        const res = await fetch(`http://localhost:3000/api/private/categoria/${id}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error("Erro ao obter categoria");
+        const cat = await res.json();
+        categoriaId.value = cat.id;
+        categoriaNome.value = cat.nome;
+        categoriaDescricao.value = cat.descricao;
+        categoriaOrdem.value = cat.ordem;
+      } catch (err) {
+        console.error("abrirModalCategoria:", err);
+        if (typeof showToast === "function") showToast("Erro ao carregar categoria", "error");
+      }
+    } else {
+      categoriaModalTitle.textContent = "Adicionar Categoria";
+      categoriaId.value = "";
+    }
+  };
+
+  if (addCategoriaBtn) addCategoriaBtn.addEventListener("click", () => abrirModalCategoria(null, false));
+  if (cancelCategoriaModal) cancelCategoriaModal.addEventListener("click", () => hideModal(categoriaModal));
+
+  //  SALVAR CATEGORIA 
+  categoriaForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+  
+    const id = categoriaId.value.trim();
+    const nome = categoriaNome.value.trim().toLowerCase();
+    const descricao = categoriaDescricao.value.trim().toLowerCase();
+    const ordem = parseInt(categoriaOrdem.value);
+  
+    if (!nome || !descricao || isNaN(ordem) || ordem <= 0) {
+      categoriaErro.textContent = "Preencha todos os campos corretamente!";
+      categoriaErro.classList.remove("hidden");
+      return;
+    }
+  
+    // Validação na tabela atual
+    const linhas = CategoriaTableBody.querySelectorAll("tr");
+    let nomeDuplicado = false;
+    let ordemDuplicada = false;
+    let completoDuplicado = false;
+  
+    linhas.forEach(tr => {
+      const tds = tr.querySelectorAll("td");
+      if (tds.length < 3) return;
+  
+      const nomeTd = tds[0].innerText.trim().toLowerCase();
+      const descricaoTd = tds[1].innerText.trim().toLowerCase();
+      const ordemTd = parseInt(tds[2].innerText.trim());
+  
+      const trId = tr.dataset.id;
+      if (id && trId == id) return; // Ignora própria linha se editando
+  
+      if (nome === nomeTd && descricao === descricaoTd && ordem === ordemTd) completoDuplicado = true;
+      if (nome === nomeTd) nomeDuplicado = true;
+      if (ordem === ordemTd) ordemDuplicada = true;
+    });
+  
+    if (completoDuplicado) {
+      categoriaErro.textContent = "Já existe uma categoria com essas informações!";
+      categoriaErro.classList.remove("hidden");
+      return;
+    }
+    
+    if (nomeDuplicado) {
+      categoriaErro.textContent = "Já existe uma categoria com esse nome!";
+      categoriaErro.classList.remove("hidden");
+      return;
+    }
+    // Payload para envio
+    const payload = { nome, descricao, ordem };
+  
+    try {
+      const url = id ? `http://localhost:3000/api/private/categoria/${id}` : `http://localhost:3000/api/private/categoria`;
+      const method = id ? "PUT" : "POST";
+  
       const res = await fetch(url, {
         method,
         headers: {
@@ -912,92 +1269,75 @@ document.addEventListener("DOMContentLoaded", () => {
         },
         body: JSON.stringify(payload)
       });
-
+  
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        const msg = data?.erro || data?.message || "Erro ao salvar serviço";
-        servicoErro.textContent = msg;
-        servicoErro.classList.remove("hidden");
+        const msg = data?.erro || data?.message || "Erro ao salvar categoria";
+        categoriaErro.textContent = msg;
+        categoriaErro.classList.remove("hidden");
         return;
       }
-
-      if (typeof showToast === "function") showToast(id ? "Serviço atualizado" : "Serviço criado", "success");
-      servicoModal.classList.add("hidden");
-      await carregarServicos(); // atualiza imediatamente
-
+  
+      if (typeof showToast === "function") showToast(id ? "Categoria atualizada" : "Categoria criada", "success");
+      categoriaModal.classList.add("hidden");
+      await carregarCategorias(); // Atualiza tabela
+  
     } catch (err) {
-      console.error("Erro salvarServico:", err);
-      servicoErro.textContent = "Erro ao comunicar com o servidor";
-      servicoErro.classList.remove("hidden");
+      console.error("Erro salvarCategoria:", err);
+      categoriaErro.textContent = "Erro ao comunicar com o servidor";
+      categoriaErro.classList.remove("hidden");
     }
-
   });
 
-  // Modal de confirmação para deletar serviço 
-  
-  const confirmServicoModal = document.getElementById("confirmServicoModal");
-  const cancelDeleteServicoEl = document.getElementById("cancelDeleteServico");
-  const confirmDeleteServicoEl = document.getElementById("confirmDeleteServico");
-
-  let idToDelete = null;
-
-  // Abrir modal de confirmação
-  window.abrirConfirmarExclusaoServico = function (id) {
-    idToDelete = id;
-    if (confirmServicoModal) confirmServicoModal.classList.remove("hidden");
+  //  MODAL DE CONFIRMAÇÃO DE EXCLUSÃO 
+  window.abrirConfirmarExclusaoCategoria = function(id) {
+    categoriaToDelete = id;
+    showModal(confirmCategoriaModal);
   };
 
-  // Cancelar exclusão
-  if (cancelDeleteServicoEl) cancelDeleteServicoEl.addEventListener("click", () => {
-    confirmServicoModal.classList.add("hidden");
-    idToDelete = null;
+  if (cancelDeleteCategoriaEl) cancelDeleteCategoriaEl.addEventListener("click", () => {
+    hideModal(confirmCategoriaModal);
+    categoriaToDelete = null;
   });
 
-  // Confirmar exclusão
-  if (confirmDeleteServicoEl) confirmDeleteServicoEl.addEventListener("click", async () => {
-    if (!idToDelete) return;
-
+  if (confirmDeleteCategoriaEl) confirmDeleteCategoriaEl.addEventListener("click", async () => {
+    if (!categoriaToDelete) return;
     try {
-      const res = await fetch(`http://localhost:3000/api/private/servicos/${idToDelete}`, {
+      const res = await fetch(`http://localhost:3000/api/private/categoria/${categoriaToDelete}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });
-
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data?.erro || "Erro ao deletar serviço");
+        throw new Error(data?.erro || "Erro ao deletar categoria");
       }
-
-      if (typeof showToast === "function") showToast("Serviço deletado com sucesso", "success");
-
-      confirmServicoModal.classList.add("hidden");
-      idToDelete = null;
-
-      await carregarServicos(); // atualiza imediatamente
+      if (typeof showToast === "function") showToast("Categoria deletada com sucesso", "success");
+      hideModal(confirmCategoriaModal);
+      categoriaToDelete = null;
+      await carregarCategorias();
     } catch (err) {
-      console.error("Erro deletarServico:", err);
-      if (typeof showToast === "function") showToast("Erro ao deletar serviço", "error");
+      console.error("Erro deletarCategoria:", err);
+      if (typeof showToast === "function") showToast("Erro ao deletar categoria", "error");
     }
   });
 
-  // Filtro de Serviços na tabela  
-  if (searchServico) {
-    searchServico.addEventListener("input", (e) => {
+  //  PESQUISA 
+  if (searchCategoria) {
+    searchCategoria.addEventListener("input", (e) => {
       const q = e.target.value.toLowerCase().trim();
-      const linhas = servicosTableBody.querySelectorAll("tr");
-
+      const linhas = CategoriaTableBody.querySelectorAll("tr");
+  
       let encontrou = false;
-
-      // Remove mensagem antiga de "nenhum encontrado"
-      const mensagem = servicosTableBody.querySelector(".nenhum-encontrado");
-      if (mensagem) mensagem.remove();
-
+  
+      // Remove todas as mensagens antigas de "nenhuma categoria encontrada"
+      CategoriaTableBody.querySelectorAll(".nenhum-encontrado").forEach(el => el.remove());
+  
       linhas.forEach(tr => {
-        const nomeTd = tr.querySelector("td"); // primeira coluna
+        const nomeTd = tr.querySelector("td"); // primeira coluna (nome)
         if (!nomeTd) return;
-
+  
         const nome = nomeTd.innerText.toLowerCase().trim();
-
+  
         if (q === "" || nome.startsWith(q)) {
           tr.style.display = "";
           encontrou = true;
@@ -1005,20 +1345,29 @@ document.addEventListener("DOMContentLoaded", () => {
           tr.style.display = "none";
         }
       });
-
-      // Se não encontrou nenhum nome, mostra mensagem sem destruir a tabela
+  
+      // Se não encontrou nenhum nome, mostra mensagem
       if (!encontrou && q !== "") {
         const row = document.createElement("tr");
         row.classList.add("nenhum-encontrado");
-
         row.innerHTML = `
-          <td colspan="8" class="text-center py-4 text-gray-500">
-            Nenhum serviço encontrado.
+          <td colspan="4" class="text-center py-4 text-gray-500">
+            Nenhuma categoria encontrada.
           </td>
         `;
-
-        servicosTableBody.appendChild(row);
+        CategoriaTableBody.appendChild(row);
       }
+    });
+  }
+  
+
+  //  ABRIR SEÇÃO DE CATEGORIAS 
+  if (categoriasLink) {
+    categoriasLink.addEventListener("click", e => {
+      e.preventDefault();
+      document.querySelectorAll("#dashboard > div").forEach(div => div.classList.add("hidden"));
+      categoriasContainer.classList.remove("hidden");
+      carregarCategorias();
     });
   }
 

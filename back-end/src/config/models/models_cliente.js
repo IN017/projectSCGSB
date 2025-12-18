@@ -74,17 +74,17 @@ const Cliente = sequelize.define(
       defaultValue: "cliente",
     },
 
-    data_criado: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW,
-    },
+    
   },
   {
     tableName: "cliente",
-    timestamps: false, // estás a usar data_criado manualmente
-    underscored: true,
     freezeTableName: true,
+    underscored: true,
+
+    // timestamps automáticos (Sequelize controla)
+    timestamps: true,
+    createdAt: "created_at",
+    updatedAt: "updated_at",
   }
 );
 

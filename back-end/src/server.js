@@ -24,6 +24,7 @@ app.get("/", (_, res) => {
 const adminPublicRoutes = require("../src/config/router/public/router_admin");
 const clientePublicRoutes = require("../src/config/router/public/router_cliente");
 const funcionarioPublicRoutes = require("../src/config/router/public/router_funcionario");
+const categoriaPublicRoutes = require("../src/config/router/public/router_categoria")
 
 
 // Rotas privadas
@@ -34,12 +35,14 @@ const agendamentoPrivateRoutes = require("../src/config/router/private/router_ag
 const servicosPrivateRoutes = require("../src/config/router/private/router_servico")
 const pagamentosPrivatesRoutes = require("../src/config/router/private/router_pagamento")
 const telefonesPrivatesRoutes = require("../src/config/router/private/router_telefone")
+const categoriaPrivatesRoutes = require("../src/config/router/private/router_categoria")
 
 
 // Rotas públicas
 app.use("/api/public/admin", adminPublicRoutes);
 app.use("/api/public/cliente", clientePublicRoutes);
 app.use("/api/public/funcionario", funcionarioPublicRoutes);
+app.use("/api/public/categoria", categoriaPublicRoutes);
 
 // Rotas privadas com (JWT)
 app.use("/api/private/admin", adminPrivateRoutes);
@@ -49,13 +52,14 @@ app.use("/api/private/agendamento", agendamentoPrivateRoutes);
 app.use("/api/private/servicos", servicosPrivateRoutes);
 app.use("/api/private/pagamento", pagamentosPrivatesRoutes);
 app.use("/api/private/telefone", telefonesPrivatesRoutes);
+app.use("/api/private/categoria", categoriaPrivatesRoutes);
 
 
 
 require("../src/config/database/associacao");
 
 
-sequelize.sync({ alert:false})
+sequelize.sync({alert:false})
   .then(async() => {
     console.log("Tabelas sincronizadas com sucesso!");
     await criar_admin_padrao();
@@ -63,6 +67,12 @@ sequelize.sync({ alert:false})
   .catch((err) => {
     console.error("Erro ao sincronizar tabelas:", err.message);
   });
+
+const path = require("path");
+app.use(
+  "/uploads",
+  express.static(path.join(__dirname, "../src/uploads"))
+);
 
 
 
